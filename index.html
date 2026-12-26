@@ -943,20 +943,19 @@
         const posLabel = idx === 0 ? `${stopCircle(idx)} 起點` : idx === dayObj.items.length - 1 ? `${stopCircle(idx)} 終點` : `${stopCircle(idx)} 第${idx + 1}站`;
         return `
           <div id="stop-${item.id}" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5 transition ${done ? 'checked-card' : ''}">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5">
+              <div class="space-y-1.5 min-w-0 sm:flex-1">
                 <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                  <span class="px-2 py-0.5 rounded-full text-white font-mono font-bold" style="background:${col}">${posLabel}</span>
-                  <span class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono font-semibold">${item.time}</span>
-                  <span class="text-[var(--muted-foreground)]">📍 ${item.loc}</span>
-                  <span class="text-[var(--muted-foreground)]">· ${item.walk}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-white font-mono font-bold whitespace-nowrap" style="background:${col}">${posLabel}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono font-semibold whitespace-nowrap">${item.time}</span>
                 </div>
-                <h3 class="text-sm sm:text-base font-bold ${done ? 'line-through opacity-75' : ''}">${item.title}</h3>
+                <h3 class="text-sm sm:text-base font-bold leading-snug ${done ? 'line-through opacity-75' : ''}">${item.title}</h3>
+                <div class="text-xs text-[var(--muted-foreground)]">📍 ${item.loc} · ${item.walk}</div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="focusRouteStop(${idx}, true)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)] cursor-pointer">📍 睇地圖</button>
-                <a href="${mapUrl(item.map)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">🗺️ 導航</a>
-                <button type="button" onclick="toggleCheck('${item.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${done ? 'bg-[var(--success)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90'}">
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button type="button" onclick="focusRouteStop(${idx}, true)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap">📍 睇地圖</button>
+                <a href="${mapUrl(item.map)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)] whitespace-nowrap">🗺️ 導航</a>
+                <button type="button" onclick="toggleCheck('${item.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap ${done ? 'bg-[var(--success)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90'}">
                   ${done ? '✅ 已打卡' : '☐ 打卡'}
                 </button>
               </div>
