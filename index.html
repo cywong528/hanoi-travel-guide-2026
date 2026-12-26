@@ -747,6 +747,21 @@
         </svg>`;
     }
 
+    let mapStyle = 'osm';
+
+    function createTileLayer(style) {
+      if (style === 'esri') {
+        return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19,
+          attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap'
+        });
+      }
+      return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      });
+    }
+
     function initDayRouteMap(dayObj) {
       const container = document.getElementById('day-route-map');
       if (!container) return;
@@ -755,6 +770,8 @@
         window._dayLeafletMap = null;
       }
       window._dayRouteMarkers = [];
+      window._dayRouteBounds = null;
+      window._dayBaseLayer = null;
       const pts = dayObj.items.filter(i => typeof i.lat === 'number' && typeof i.lng === 'number');
       if (!pts.length) return;
 
@@ -766,16 +783,26 @@
       const map = L.map(container, { scrollWheelZoom: false, tap: true });
       window._dayLeafletMap = map;
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap &copy; CARTO'
-      }).addTo(map);
+      let tileErrCount = 0;
+      const baseLayer = createTileLayer(mapStyle);
+      baseLayer.on('tileerror', () => {
+        tileErrCount++;
+        if (tileErrCount === 2 && mapStyle === 'osm' && window._dayLeafletMap === map) {
+          mapStyle = 'esri';
+          try { map.removeLayer(baseLayer); } catch (_) {}
+          window._dayBaseLayer = createTileLayer('esri').addTo(map);
+          const btn = document.getElementById('map-style-btn');
+          if (btn) btn.textContent = '🗺️ 底圖：Esri 街道';
+        }
+      });
+      baseLayer.addTo(map);
+      window._dayBaseLayer = baseLayer;
 
       const latlngs = pts.map(p => [p.lat, p.lng]);
 
       // Route polyline: subtle halo + crisp dashed route line
-      L.polyline(latlngs, { color: '#ffffff', weight: 6, opacity: 0.75 }).addTo(map);
-      L.polyline(latlngs, { color: '#9C4A26', weight: 3.5, opacity: 0.9, dashArray: '8, 7' }).addTo(map);
+      L.polyline(latlngs, { color: '#ffffff', weight: 6, opacity: 0.8 }).addTo(map);
+      L.polyline(latlngs, { color: '#9C4A26', weight: 3.5, opacity: 0.92, dashArray: '8, 7' }).addTo(map);
 
       // Directional arrows at segment midpoints
       for (let i = 0; i < pts.length - 1; i++) {
@@ -826,14 +853,37 @@
       });
 
       const bounds = L.latLngBounds(latlngs);
-      map.fitBounds(bounds, { padding: [32, 32], maxZoom: 16 });
-      setTimeout(() => {
-        if (window._dayLeafletMap === map) {
-          map.invalidateSize();
-          map.fitBounds(bounds, { padding: [32, 32], maxZoom: 16 });
-        }
-      }, 80);
+      window._dayRouteBounds = bounds;
+      map.fitBounds(bounds, { padding: [34, 34], maxZoom: 15 });
+      [80, 300].forEach(ms => {
+        setTimeout(() => {
+          if (window._dayLeafletMap === map) {
+            map.invalidateSize();
+            map.fitBounds(bounds, { padding: [34, 34], maxZoom: 15 });
+          }
+        }, ms);
+      });
     }
+
+    window.resetRouteMapView = function() {
+      if (window._dayLeafletMap && window._dayRouteBounds) {
+        window._dayLeafletMap.closePopup();
+        window._dayLeafletMap.fitBounds(window._dayRouteBounds, { padding: [34, 34], maxZoom: 15, animate: true });
+      }
+    };
+
+    window.toggleMapStyle = function() {
+      mapStyle = mapStyle === 'osm' ? 'esri' : 'osm';
+      if (window._dayLeafletMap) {
+        if (window._dayBaseLayer) {
+          try { window._dayLeafletMap.removeLayer(window._dayBaseLayer); } catch (_) {}
+        }
+        window._dayBaseLayer = createTileLayer(mapStyle).addTo(window._dayLeafletMap);
+        window._dayBaseLayer.bringToBack();
+      }
+      const btn = document.getElementById('map-style-btn');
+      if (btn) btn.textContent = mapStyle === 'osm' ? '🗺️ 底圖：OSM 街道' : '🗺️ 底圖：Esri 街道';
+    };
 
     window.focusRouteStop = function(idx, scrollToMap) {
       if (scrollToMap) {
@@ -935,9 +985,13 @@
               <h3 class="text-sm sm:text-base font-bold">🗺️ Day ${dayObj.day} 順序路線地圖（${stopCircle(0)} 起點 ➔ ${stopCircle(dayObj.items.length - 1)} 終點）</h3>
               <p class="text-xs text-[var(--muted-foreground)]">共 ${dayObj.items.length} 站順路串連：🟢 ${stopCircle(0)} ${firstStop.short || firstStop.loc} ➔ 🔴 ${stopCircle(dayObj.items.length - 1)} ${lastStop.short || lastStop.loc}（點地圖數字或下方站點即放大）</p>
             </div>
-            <a href="${multiRouteUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 shrink-0">🧭 Google Maps 順序路線 (${stopCircle(0)}➔${stopCircle(dayObj.items.length - 1)})</a>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="resetRouteMapView()" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-semibold cursor-pointer">🔍 全景 (${stopCircle(0)}➔${stopCircle(dayObj.items.length - 1)})</button>
+              <button id="map-style-btn" type="button" onclick="toggleMapStyle()" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-semibold cursor-pointer">${mapStyle === 'osm' ? '🗺️ 底圖：OSM 街道' : '🗺️ 底圖：Esri 街道'}</button>
+              <a href="${multiRouteUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 shrink-0">🧭 Google Maps 順序路線</a>
+            </div>
           </div>
-          <div id="day-route-map" class="w-full rounded-xl overflow-hidden border border-[var(--border)]" style="height:330px;"></div>
+          <div id="day-route-map" class="w-full rounded-xl overflow-hidden border border-[var(--border)]" style="height:340px;"></div>
           <div class="flex flex-wrap items-center gap-1.5">${routeStrip}</div>
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]">
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#C84B31"></span>🍜 美食</span>
