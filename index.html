@@ -3,39 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>河內 5 日互動旅行攻略 v3.1｜後3日零兜路順遊：平價衫＋禮服＋越式洗頭＋火車街＋火爐監獄</title>
+  <title>河內 5 日互動旅行攻略 v3.2｜特種兵滿檔順遊＋每日路線地圖 (①➔終點)＋同春市場＋越式洗頭</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
+    /* Standalone Fallback Theme Tokens (GitHub Pages / Direct Browser) */
     :root {
-      --background: #f6f7f9;
-      --card: #ffffff;
-      --border: #e2e8f0;
-      --foreground: #0f172a;
-      --muted-foreground: #475569;
-      --primary: #0f766e;
-      --primary-foreground: #ffffff;
-      --secondary: #f1f5f9;
-      --secondary-foreground: #1e293b;
-      --link: #0369a1;
-      --success: #15803d;
-      --warning: #b45309;
-      --error: #b91c1c;
+      --background: #F7F7F8;
+      --card: #FFFFFF;
+      --secondary: #EFEFF2;
+      --border: #E2E2E8;
+      --foreground: #18181B;
+      --muted-foreground: #52525B;
+      --primary: #B45309;
+      --primary-foreground: #FFFFFF;
+      --secondary-foreground: #27272A;
+      --link: #0E7490;
+      --success: #15803D;
+      --warning: #B45309;
+      --error: #B91C1C;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --background: #0b1120;
-        --card: #111827;
-        --border: #1f2937;
-        --foreground: #f1f5f9;
-        --muted-foreground: #94a3b8;
-        --primary: #14b8a6;
-        --primary-foreground: #042f2e;
-        --secondary: #1e293b;
-        --secondary-foreground: #e2e8f0;
-        --link: #38bdf8;
-        --success: #4ade80;
-        --warning: #fbbf24;
-        --error: #f87171;
+        --background: #141417;
+        --card: #1D1D22;
+        --secondary: #27272E;
+        --border: #32323C;
+        --foreground: #F4F4F5;
+        --muted-foreground: #A1A1AA;
+        --primary: #D97706;
+        --primary-foreground: #FFFFFF;
+        --secondary-foreground: #E4E4E7;
+        --link: #38BDF8;
+        --success: #22C55E;
+        --warning: #F59E0B;
+        --error: #EF4444;
       }
     }
 
@@ -59,6 +62,21 @@
       opacity: 0.72;
       border-color: var(--success) !important;
     }
+    .route-pin-wrap { background: transparent; border: none; }
+    .route-pin {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      line-height: 24px;
+      text-align: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .leaflet-container { font-family: inherit; z-index: 1; }
 
     /* Warm Bright Paper-Book Theme (紙質書淡米黃護眼風格) */
     body.theme-paper {
@@ -248,8 +266,8 @@
     <nav class="sticky top-0 z-20 bg-[var(--background)] py-2 border-b border-[var(--border)]">
       <div id="main-tabs" class="flex items-center gap-2 overflow-x-auto whitespace-nowrap no-scrollbar">
         <button type="button" data-tab="itinerary" class="main-tab tab-active px-3.5 py-2 rounded-xl border border-[var(--border)] text-xs sm:text-sm font-semibold cursor-pointer">📅 5日行程</button>
-        <button type="button" data-tab="food" class="main-tab px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs sm:text-sm font-semibold cursor-pointer">🍜 美食＆網民熱推 (50)</button>
-        <button type="button" data-tab="attractions" class="main-tab px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs sm:text-sm font-semibold cursor-pointer">🎡 景點・活動・夜生活 (25)</button>
+        <button type="button" data-tab="food" class="main-tab px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs sm:text-sm font-semibold cursor-pointer">🍜 美食＆網民熱推 (53)</button>
+        <button type="button" data-tab="attractions" class="main-tab px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs sm:text-sm font-semibold cursor-pointer">🎡 景點・活動・夜生活 (26)</button>
         <button type="button" data-tab="shopping" class="main-tab px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs sm:text-sm font-semibold cursor-pointer">🛍️ 買衫・文創・Mall・手信</button>
         <button type="button" data-tab="prep" class="main-tab px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs sm:text-sm font-semibold cursor-pointer">🧳 機票・行李・執喼・安全</button>
       </div>
@@ -260,7 +278,7 @@
 
     <!-- Footer Actions -->
     <footer class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--muted-foreground)]">
-      <span>💡 所有打卡與清單勾選自動儲存在本瀏覽器（v3.1 後 3 日零回頭順路版：Day 3 巴趙街直線＋火爐監獄、Day 4 火車街＋棟多＋西湖、Day 5 改走 Chùa Bộc 本地平價衫街＋壓軸越式草藥洗頭爽住上夜機）。</span>
+      <span>💡 所有打卡與清單勾選自動儲存在本瀏覽器（v3.2 特種兵滿檔順遊版：每日互動路線地圖 ①➔終點、每日順路歇腳 Cafe、同春市場、Chùa Bộc 平價街＆壓軸越式草藥洗頭）。</span>
       <button id="reset-progress-btn" type="button" class="px-3 py-1.5 rounded-xl border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">
         🔄 重設所有打卡進度
       </button>
@@ -279,87 +297,100 @@
       {
         day: 1,
         date: '12/24 (四)',
-        badge: 'VU651｜平安夜已訂',
+        badge: 'VU651｜已完成',
         title: '06:00 落機放行李 → Phở Hà → 09:30 Spa → 11:15 Tầm Vị → 文廟＆Craft Link → 15:00 入住補眠 → 19:00 Bancông',
-        alert: '✅ 已訂清單：09:30 Urban Oasis Spa（424k/人，做完最多休 15 分鐘）→ 11:15 Tầm Vị（食完行 4 分鐘剛好順遊文廟＋對面 Craft Link！）→ 15:00 入住 → 19:00 Bancông 陽台（⚠️ 僅留枱 10 分鐘！平安夜封路務必提早行過去！）',
+        alert: '✅ 已完成 Day 1：09:30 Urban Oasis Spa → 11:15 Tầm Vị → 文廟＋Craft Link → 15:00 入住 → 19:00 Bancông 平安夜晚餐！',
         items: [
-          { id: 'it-1-0', time: '02:30 – 06:00', title: '✈️ 深圳寶安 T3 登機 → 越旅行航空 VU651 飛抵河內 T2', loc: 'SZX T3 ➔ HAN T2', walk: '飛行 2h10m（A321）', desc: '02:30 前到深圳寶安國際機場 T3 辦登機（⚠️ 2×7kg 背囊手提，無額外個人物品額！隨身小袋記得放入背囊內），04:50 起飛，河內時間 06:00 抵達內排機場 T2。', planB: '過關拎行李約 06:45，行出機場大堂用 Grab 叫車入老城區（約 HK$95–125，45 分鐘），絕唔搭拉客白牌的士！', map: 'Noi Bai International Airport Terminal 2' },
-          { id: 'it-1-1', time: '07:00 – 07:45', title: '🏨 Hanoi Bliss Phat Loc 免費寄存行李（入住時間 15:00）', loc: '40 Ngõ Phất Lộc, Hoàn Kiếm', walk: '已確認免費寄存！', desc: '抵酒店先免費寄存行李（寄存行李已確認免費；正式入住時間係 15:00，提早入住待酒店回覆）。輕裝出門去食早餐！', planB: '前台 08:00 開，預先留意酒店 WhatsApp (+84-886975656) 門禁密碼安排。', map: '40 Ngo Phat Loc Hoan Kiem Hanoi' },
-          { id: 'it-1-2', time: '08:00 – 09:15', title: '🍜 早餐：Phở Hà Hàng Hòm（2026 米芝蓮雞河！）', loc: '15 Phố Hàng Hòm, Hoàn Kiếm', walk: '行 3 分鐘即達 Urban Oasis Spa！', desc: '🏅 2026 米芝蓮必比登推介雞肉河粉（06:00–23:30），湯頭清甜雞肉嫩滑，位置超順路——食完慢行 3 分鐘就到 09:30 嘅 Urban Oasis Spa！', planB: 'Plan B：Bún Riêu Hàng Bạc（11 Hàng Bạc 番茄蟹膏米線，離酒店 4 分鐘，06:30–14:00）。', map: 'Pho Ha 15 Hang Hom Hoan Kiem Hanoi' },
-          { id: 'it-1-3', time: '09:30 – 10:55', title: '💆 Urban Oasis Spa 落地復活（✅ 已訂 09:30！）', loc: '39A Ngõ Hàng Hành, Hoàn Kiếm', walk: '離 Phở Hà 僅 3 分鐘', desc: '✅ 已確認預約 09:30（提早訂享 8 折，每人 424,000 VND ≈ HK$130）。⚠️ 做完療程最多只可休息 15 分鐘，預計 10:50–10:55 準時離開即刻叫 Grab 往 Tầm Vị（車程約 10 分鐘）！', planB: '預約時已享 8 折優惠，到達直接出示確認訊息即可；記得預留時間俾錢＆叫 Grab 唔好趕去 Tầm Vị。', map: 'Urban Oasis Spa 39A Ngo Hang Hanh Hanoi' },
-          { id: 'it-1-4', time: '11:15 – 12:45', title: '🏅 午餐：Tầm Vị 米芝蓮一星越式家常菜（✅ 已訂 11:15！）', loc: '4B Phố Yên Thế, Ba Đình', walk: 'Spa 搭 Grab 約 10 分鐘', desc: '✅ 已訂 11:15！河內米芝蓮一星懷舊茶屋古宅，必點家常蛋煎、炸春捲、紅燒肉、空心菜酸湯，古色古香極有質感！', planB: '食完剛好行 4 分鐘過去文廟同對面 Craft Link，完美填補 15:00 入住前嘅空檔！', map: 'Tam Vi 4B Yen The Hanoi' },
-          { id: 'it-1-4b', time: '12:50 – 14:35', title: '🏯 文廟－國子監 ＋ 正對面 Craft Link 公平貿易手作店', loc: '58 Quốc Tử Giám → 43–51 Văn Miếu', walk: '由 Tầm Vị 步行僅 4 分鐘！', desc: '趁等 15:00 入住最順路嘅黃金空檔！\n1) **文廟－國子監（08:00–17:00｜門票 70k VND）**：越南第一所千年大學、10 萬盾紙幣背面古蹟真身，紅牆池塘極好影（行約 45–60 分鐘）。\n2) **對面 Craft Link（43–51 Văn Miếu｜09:00–18:00）**：行過馬路即到！非牟利公平貿易門市，買北越少數民族**手工刺繡袋、真絲圍巾、銀飾、水牛角餐具**，明碼實價唔使講價！14:40 搭 Grab 10 分鐘返酒店剛剛好 15:00 Check-in！', planB: '如果酒店覆你可以提早入住又太眼瞓想即返房瞓覺，文廟＋Craft Link 亦可搬去 Day 4（12/27 週日）09:30 出發去 180 La Thành 之前順路行（相距僅 5 分鐘 Grab）！', map: 'Craft Link 43 Van Mieu Hanoi' },
-          { id: 'it-1-5', time: '15:00 – 18:15', title: '🛏️ Hanoi Bliss 15:00 正式入住 ＋ 補眠充電', loc: '40 Ngõ Phất Lộc, Hoàn Kiếm', walk: '休息備戰聽朝外拍！', desc: '15:00 返酒店正式 Check-in（記得測試熱水爐），搭完紅眼機加聽朝要輕婚紗外拍，呢段時間一定要舒服補眠 2 小時！18:15 醒身換靚衫準備食平安夜晚餐。', planB: '返到老城仲想飲杯嘢提神可順路去離酒店 2 分鐘嘅 Café Giảng 買杯蛋咖啡！', map: '40 Ngo Phat Loc Hoan Kiem Hanoi' },
-          { id: 'it-1-6', time: '19:00 – 21:00', title: '🎄 平安夜晚餐：Bancông 陽台位（✅ 已確認・僅留枱 10 分鐘！）', loc: '2 Phố Đinh Liệt, Hoàn Kiếm', walk: '離酒店步行 6–8 分鐘（千祈唔好遲到！）', desc: '✅ 已確認 19:00 陽台靚位！⚠️ 餐廳只留枱 10 分鐘，平安夜 18:00 後大教堂及還劍湖周邊會封路逼爆，務必 18:40 前由酒店步行出發！百年鵝黃法式老宅氣氛滿分。', planB: '飯後可順步睇還劍湖聖誕燈飾、買粒 King Roti 宵夜，早少少返酒店敷 Mask 準備聽朝輕婚紗外拍！', map: 'Bancong 2 Dinh Liet Hanoi' }
+          { id: 'it-1-0', lat: 21.2187, lng: 105.8042, short: '內排機場 T2', kind: 'hotel', time: '02:30 – 06:00', title: '✈️ 深圳寶安 T3 登機 → 越旅行航空 VU651 飛抵河內 T2', loc: 'SZX T3 ➔ HAN T2', walk: '飛行 2h10m（A321）', desc: '02:30 前到深圳寶安國際機場 T3 辦登機（⚠️ 2×7kg 背囊手提，無額外個人物品額！隨身小袋記得放入背囊內），04:50 起飛，河內時間 06:00 抵達內排機場 T2。', planB: '過關拎行李約 06:45，行出機場大堂用 Grab 叫車入老城區（約 HK$95–125，45 分鐘），絕唔搭拉客白牌的士！', map: 'Noi Bai International Airport Terminal 2' },
+          { id: 'it-1-1', lat: 21.0355, lng: 105.8536, short: 'Hanoi Bliss 酒店', kind: 'hotel', time: '07:00 – 07:45', title: '🏨 Hanoi Bliss Phat Loc 免費寄存行李（入住時間 15:00）', loc: '40 Ngõ Phất Lộc, Hoàn Kiếm', walk: '已確認免費寄存！', desc: '抵酒店先免費寄存行李（寄存行李已確認免費；正式入住時間係 15:00，提早入住待酒店回覆）。輕裝出門去食早餐！', planB: '前台 08:00 開，預先留意酒店 WhatsApp (+84-886975656) 門禁密碼安排。', map: '40 Ngo Phat Loc Hoan Kiem Hanoi' },
+          { id: 'it-1-2', lat: 21.0315, lng: 105.8502, short: 'Phở Hà 早餐', kind: 'food', time: '08:00 – 09:15', title: '🍜 早餐：Phở Hà Hàng Hòm（2026 米芝蓮雞河！）', loc: '15 Phố Hàng Hòm, Hoàn Kiếm', walk: '行 3 分鐘即達 Urban Oasis Spa！', desc: '🏅 2026 米芝蓮必比登推介雞肉河粉（06:00–23:30），湯頭清甜雞肉嫩滑，位置超順路——食完慢行 3 分鐘就到 09:30 嘅 Urban Oasis Spa！', planB: 'Plan B：Bún Riêu Hàng Bạc（11 Hàng Bạc 番茄蟹膏米線，離酒店 4 分鐘，06:30–14:00）。', map: 'Pho Ha 15 Hang Hom Hoan Kiem Hanoi' },
+          { id: 'it-1-3', lat: 21.0319, lng: 105.8511, short: 'Urban Oasis Spa', kind: 'spa', time: '09:30 – 10:55', title: '💆 Urban Oasis Spa 落地復活（✅ 已訂 09:30！）', loc: '39A Ngõ Hàng Hành, Hoàn Kiếm', walk: '離 Phở Hà 僅 3 分鐘', desc: '✅ 已確認預約 09:30（提早訂享 8 折，每人 424,000 VND ≈ HK$130）。⚠️ 做完療程最多只可休息 15 分鐘，預計 10:50–10:55 準時離開即刻叫 Grab 往 Tầm Vị（車程約 10 分鐘）！', planB: '預約時已享 8 折優惠，到達直接出示確認訊息即可；記得預留時間俾錢＆叫 Grab 唔好趕去 Tầm Vị。', map: 'Urban Oasis Spa 39A Ngo Hang Hanh Hanoi' },
+          { id: 'it-1-4', lat: 21.0297, lng: 105.8380, short: 'Tầm Vị 米芝蓮', kind: 'food', time: '11:15 – 12:45', title: '🏅 午餐：Tầm Vị 米芝蓮一星越式家常菜（✅ 已訂 11:15！）', loc: '4B Phố Yên Thế, Ba Đình', walk: 'Spa 搭 Grab 約 10 分鐘', desc: '✅ 已訂 11:15！河內米芝蓮一星懷舊茶屋古宅，必點家常蛋煎、炸春捲、紅燒肉、空心菜酸湯，古色古香極有質感！', planB: '食完剛好行 4 分鐘過去文廟同對面 Craft Link，完美填補 15:00 入住前嘅空檔！', map: 'Tam Vi 4B Yen The Hanoi' },
+          { id: 'it-1-4b', lat: 21.0276, lng: 105.8355, short: '文廟＆Craft Link', kind: 'sight', time: '12:50 – 14:35', title: '🏯 文廟－國子監 ＋ 正對面 Craft Link 公平貿易手作店', loc: '58 Quốc Tử Giám → 43–51 Văn Miếu', walk: '由 Tầm Vị 步行僅 4 分鐘！', desc: '趁等 15:00 入住最順路嘅黃金空檔！\n1) **文廟－國子監（08:00–17:00｜門票 70k VND）**：越南第一所千年大學、10 萬盾紙幣背面古蹟真身，紅牆池塘極好影（行約 45–60 分鐘）。\n2) **對面 Craft Link（43–51 Văn Miếu｜09:00–18:00）**：行過馬路即到！非牟利公平貿易門市，買北越少數民族**手工刺繡袋、真絲圍巾、銀飾、水牛角餐具**，明碼實價唔使講價！14:40 搭 Grab 10 分鐘返酒店剛剛好 15:00 Check-in！', planB: '如果酒店覆你可以提早入住又太眼瞓想即返房瞓覺，文廟＋Craft Link 亦可搬去其他日子順遊！', map: 'Craft Link 43 Van Mieu Hanoi' },
+          { id: 'it-1-5', lat: 21.0355, lng: 105.8536, short: '酒店入住補眠', kind: 'hotel', time: '15:00 – 18:15', title: '🛏️ Hanoi Bliss 15:00 正式入住 ＋ 補眠充電', loc: '40 Ngõ Phất Lộc, Hoàn Kiếm', walk: '休息備戰聽朝外拍！', desc: '15:00 返酒店正式 Check-in（記得測試熱水爐），搭完紅眼機加聽朝要輕婚紗外拍，呢段時間一定要舒服補眠 2 小時！18:15 醒身換靚衫準備食平安夜晚餐。', planB: '返到老城仲想飲杯嘢提神可順路去離酒店 2 分鐘嘅 Café Giảng 買杯蛋咖啡！', map: '40 Ngo Phat Loc Hoan Kiem Hanoi' },
+          { id: 'it-1-6', lat: 21.0329, lng: 105.8529, short: 'Bancông 平安夜', kind: 'food', time: '19:00 – 21:00', title: '🎄 平安夜晚餐：Bancông 陽台位（✅ 已確認・僅留枱 10 分鐘！）', loc: '2 Phố Đinh Liệt, Hoàn Kiếm', walk: '離酒店步行 6–8 分鐘（千祈唔好遲到！）', desc: '✅ 已確認 19:00 陽台靚位！⚠️ 餐廳只留枱 10 分鐘，平安夜 18:00 後大教堂及還劍湖周邊會封路逼爆，務必 18:40 前由酒店步行出發！百年鵝黃法式老宅氣氛滿分。', planB: '飯後可順步睇還劍湖聖誕燈飾、買粒 King Roti 宵夜，早少少返酒店敷 Mask 準備聽朝輕婚紗外拍！', map: 'Bancong 2 Dinh Liet Hanoi' }
         ]
       },
       {
         day: 2,
         date: '12/25 (五)',
-        badge: '聖誕節｜已訂 2 項',
+        badge: '聖誕節｜已完成',
         title: '朝早輕婚紗外拍 → 11:30 Bún Chả Ta → 14:00 銀飾工作坊 → 17:15 Pizza 4P\'s Hanoi Centre → 週五夜市',
-        alert: '📸 朝早輕婚紗外拍（攝影師 Trung Giang，細節待確認）清晨只得 13–15°C 記得帶暖包＋易除大褸！今日已訂 14:00 銀飾工作坊 ＋ 17:15 Pizza 4P\'s Hanoi Centre！',
+        alert: '✅ 已完成 Day 2：朝早輕婚紗外拍（Trung Giang）→ Bún Chả Ta → 14:00 銀飾工作坊 → 17:15 Pizza 4P\'s Hanoi Centre！',
         items: [
-          { id: 'it-2-1', time: '朝早（細節待確認）', title: '📸 輕婚紗外拍（攝影師 Trung Giang）', loc: '大教堂 / 還劍湖 / 潘廷逢大道（待確認）', walk: '清晨 13–15°C 記得保暖！', desc: '同攝影師 Trung Giang 確認最終集合時間及路線！清晨光線最柔和、車少人少最出片；務必準備易穿脫保暖大褸＋暖包 2–3 個＋好行平底鞋替換！', planB: '影完仲有空檔可以著住靚衫去大教堂旁 Loading T Café（8 Chân Cầm 百年花磚洋房）飲肉桂蛋咖啡補影幾張！', map: 'St Joseph Cathedral Hanoi' },
-          { id: 'it-2-2', time: '11:30 – 13:00', title: '🍜 午餐：Bún Chả Ta Hanoi（米芝蓮炭烤豬肉米線）', loc: '21 Phố Nguyễn Hữu Huân', walk: '離酒店僅步行 3 分鐘！', desc: '08:00–22:00 營業，企理有冷氣、招牌炭烤豬肉米線配炸蟹肉春捲，影完相返酒店換衫落樓行 3 分鐘即食！', planB: 'Plan B：Bánh Mì 25（25 Hàng Cá 人氣越式法包，出餐快唔使等耐）或酒店旁 Café Giảng 買杯凍蛋咖啡。', map: 'Bun Cha Ta Hanoi 21 Nguyen Huu Huan' },
-          { id: 'it-2-3', time: '14:00 – 16:15', title: '💍 手工銀飾工作坊（✅ 已訂 14:00！）', loc: '河內銀飾工作室（按預約地址）', walk: '約 2 小時 DIY 體驗', desc: '✅ 已確認 14:00！親手敲打、打磨、刻字製作屬於兩個人嘅純銀紀念戒指，做聖誕＋輕婚紗之旅嘅獨一無二紀念品！', planB: '做完約 16:15–16:25 直接叫 Grab 往 175 Nguyễn Thái Học（Hanoi Centre），車程約 10–15 分鐘，順手行一陣商場。', map: 'Silver Ring Workshop Hanoi Old Quarter' },
-          { id: 'it-2-4', time: '16:30 – 17:10', title: '🏬 順逛 Hanoi Centre 新商場（1 樓即係 Pizza 4P\'s！）', loc: '175 Phố Nguyễn Thái Học, Đống Đa', walk: 'Grab 10–15 分鐘', desc: '2026 年 7 月新開嘅超靚商場！提早到可以逛 B2 本地男裝潮牌（ICONDENIM 等）、大 UNIQLO、RECHIC 及 B1 Annam Gourmet 精品超市。', planB: '買完食完可以直接擺埋上車，唔使拎住行街。', map: 'Hanoi Centre 175 Nguyen Thai Hoc Hanoi' },
-          { id: 'it-2-5', time: '17:15 – 19:15', title: '🍕 聖誕晚餐：Pizza 4P\'s Hanoi Centre（✅ 已訂 17:15！）', loc: '1 樓 Hanoi Centre, 175 Nguyễn Thái Học', walk: '商場 1 樓（4.9★ 3500+好評）', desc: '✅ 已確認 17:15！必點自家製 Burrata 芝士帕瑪火腿 Pizza、招牌蟹肉忌廉意粉、4 Cheese 配蜜糖，聖誕夜食超滿足！', planB: '食完時間尚早，可以繼續逛埋 Hanoi Centre 商場，或者搭 Grab 返老城區感受週五週末夜市！', map: 'Pizza 4Ps Hanoi Centre 175 Nguyen Thai Hoc' },
-          { id: 'it-2-6', time: '19:45 – 22:30', title: '🏮 週五老城週末夜市 ＋ 冬日限定熱薑湯湯圓 / 天台小酌', loc: 'Hàng Đào → 30 Hàng Giầy → 94 Mã Mây', walk: '全部喺酒店旁 4–6 分鐘內', desc: '週五至日還劍湖封路變身熱鬧步行街＆夜市！冬天必食離酒店 5 分鐘嘅 🆕 Bánh Trôi Tàu Phạm Bằng（30 Hàng Giầy，一年只開半年嘅熱薑湯芝麻綠豆湯圓），想飲杯酒就上 Moonlight Sky Bar（94 Mã Mây）睇夜景！', planB: '行到腳攰可順路返酒店隔籬做 60 分鐘越式按腳或洗頭！', map: 'Banh Troi Tau Pham Bang 30 Hang Giay Hanoi' }
+          { id: 'it-2-1', lat: 21.0287, lng: 105.8489, short: '輕婚紗外拍', kind: 'sight', time: '朝早（細節待確認）', title: '📸 輕婚紗外拍（攝影師 Trung Giang）', loc: '大教堂 / 還劍湖 / 潘廷逢大道（待確認）', walk: '清晨 13–15°C 記得保暖！', desc: '同攝影師 Trung Giang 確認最終集合時間及路線！清晨光線最柔和、車少人少最出片；務必準備易穿脫保暖大褸＋暖包 2–3 個＋好行平底鞋替換！', planB: '影完仲有空檔可以著住靚衫去大教堂旁 Loading T Café（8 Chân Cầm 百年花磚洋房）飲肉桂蛋咖啡補影幾張！', map: 'St Joseph Cathedral Hanoi' },
+          { id: 'it-2-2', lat: 21.0342, lng: 105.8548, short: 'Bún Chả Ta', kind: 'food', time: '11:30 – 13:00', title: '🍜 午餐：Bún Chả Ta Hanoi（米芝蓮炭烤豬肉米線）', loc: '21 Phố Nguyễn Hữu Huân', walk: '離酒店僅步行 3 分鐘！', desc: '08:00–22:00 營業，企理有冷氣、招牌炭烤豬肉米線配炸蟹肉春捲，影完相返酒店換衫落樓行 3 分鐘即食！', planB: 'Plan B：Bánh Mì 25（25 Hàng Cá 人氣越式法包，出餐快唔使等耐）或酒店旁 Café Giảng 買杯凍蛋咖啡。', map: 'Bun Cha Ta Hanoi 21 Nguyen Huu Huan' },
+          { id: 'it-2-3', lat: 21.0332, lng: 105.8518, short: '銀飾工作坊', kind: 'sight', time: '14:00 – 16:15', title: '💍 手工銀飾工作坊（✅ 已訂 14:00！）', loc: '河內銀飾工作室（按預約地址）', walk: '約 2 小時 DIY 體驗', desc: '✅ 已確認 14:00！親手敲打、打磨、刻字製作屬於兩個人嘅純銀紀念戒指，做聖誕＋輕婚紗之旅嘅獨一無二紀念品！', planB: '做完約 16:15–16:25 直接叫 Grab 往 175 Nguyễn Thái Học（Hanoi Centre），車程約 10–15 分鐘，順手行一陣商場。', map: 'Silver Ring Workshop Hanoi Old Quarter' },
+          { id: 'it-2-4', lat: 21.0308, lng: 105.8336, short: 'Hanoi Centre', kind: 'shop', time: '16:30 – 17:10', title: '🏬 順逛 Hanoi Centre 新商場（1 樓即係 Pizza 4P\'s！）', loc: '175 Phố Nguyễn Thái Học, Đống Đa', walk: 'Grab 10–15 分鐘', desc: '2026 年 7 月新開嘅超靚商場！提早到可以逛 B2 本地男裝潮牌（ICONDENIM 等）、大 UNIQLO、RECHIC 及 B1 Annam Gourmet 精品超市。', planB: '買完食完可以直接擺埋上車，唔使拎住行街。', map: 'Hanoi Centre 175 Nguyen Thai Hoc Hanoi' },
+          { id: 'it-2-5', lat: 21.0309, lng: 105.8338, short: 'Pizza 4P\'s 聖誕', kind: 'food', time: '17:15 – 19:15', title: '🍕 聖誕晚餐：Pizza 4P\'s Hanoi Centre（✅ 已訂 17:15！）', loc: '1 樓 Hanoi Centre, 175 Nguyễn Thái Học', walk: '商場 1 樓（4.9★ 3500+好評）', desc: '✅ 已確認 17:15！必點自家製 Burrata 芝士帕瑪火腿 Pizza、招牌蟹肉忌廉意粉、4 Cheese 配蜜糖，聖誕夜食超滿足！', planB: '食完時間尚早，可以繼續逛埋 Hanoi Centre 商場，或者搭 Grab 返老城區感受週五週末夜市！', map: 'Pizza 4Ps Hanoi Centre 175 Nguyen Thai Hoc' },
+          { id: 'it-2-6', lat: 21.0365, lng: 105.8514, short: '週五夜市＆湯圓', kind: 'sight', time: '19:45 – 22:30', title: '🏮 週五老城週末夜市 ＋ 冬日限定熱薑湯湯圓 / 天台小酌', loc: 'Hàng Đào → 30 Hàng Giầy → 94 Mã Mây', walk: '全部喺酒店旁 4–6 分鐘內', desc: '週五至日還劍湖封路變身熱鬧步行街＆夜市！冬天必食離酒店 5 分鐘嘅 🆕 Bánh Trôi Tàu Phạm Bằng（30 Hàng Giầy，一年只開半年嘅熱薑湯芝麻綠豆湯圓），想飲杯酒就上 Moonlight Sky Bar（94 Mã Mây）睇夜景！', planB: '行到腳攰可順路返酒店隔籬做 60 分鐘越式按腳或洗頭！', map: 'Banh Troi Tau Pham Bang 30 Hang Giay Hanoi' }
         ]
       },
       {
         day: 3,
         date: '12/26 (六)',
-        badge: '火爐監獄＋巴趙直線＋超市1',
-        title: '⭐火爐監獄 → XÉO XỌ 禮服 → 【巴趙街上半段 1➔178號】→ 橫街食奧巴馬烤肉米線 → 【巴趙街下半段 188➔308號＋超市1＋禮服雙星】→ 薑黃煎魚鍋',
-        alert: '🧭 100% 由北向南一條直線零回頭！今日重點：🏛️ 火爐監獄 ＋ 👗 巴趙街「日常 ≤HK$200 ＋ 禮服 ~HK$1,000」順次序直落 ＋ 🛒 超市第 1 擊（Vincom WinMart 先買細包試味）！⚠️ LIBÉ 河內店已於 2026 年 9 月結業，唔好白行！',
+        badge: '特種兵10站｜火爐＋巴趙直線',
+        title: '08:00 牛河 → ⭐火爐監獄 → XÉO XỌ＆婦女館 → 大劇院＆巴趙上半段 → 奧巴馬米線 → ☕All Day Cafe → 巴趙下半段＆超市1 → 💎禮服雙星 → 薑黃魚鍋 → 夜市＆Live Jazz',
+        alert: '⚡ 特種兵 10 站北➔南零回頭直線！今日雙館（火爐監獄＋婦女博物館）、全日日常 ≤HK$200 ＋ 禮服 ~HK$1,000、順路 ☕ All Day Coffee (37 Quang Trung) 歇腳、🛒 超市第 1 擊＋夜衝 Jazz／夜市！⚠️ LIBÉ 河內店已結業。',
         items: [
-          { id: 'it-3-1', time: '08:30 – 09:30', title: '🍜 早餐（名店 1/3）：Phở Gia Truyền Bát Đàn（排隊老字號牛河）', loc: '49 Phố Bát Đàn, Hoàn Kiếm', walk: '酒店步行 10 分鐘', desc: '🏅 河內老城最具代表性嘅排隊傳奇牛河（06:00–11:00）！\n• **必點推介**：**生熟牛肉河粉（Phở Tái Nạm）** ＋ **即炸油條（Quẩy）**浸濃郁清甜牛骨湯！自助排隊俾錢拎碗（只收現金）。', planB: 'Plan B：嫌排隊太長可去隔籬 45 Bát Đàn 食 Phở Xào Phú Mỹ（鑊氣炒牛河）或 10 Lý Quốc Sư 食 Phở 10（有冷氣翻桌快）！', map: 'Pho Gia Truyen Bat Dan 49 Bat Dan Hanoi' },
-          { id: 'it-3-2', time: '09:45 – 11:00', title: '🏛️ ⭐重點節目：火爐監獄博物館（Hỏa Lò Prison）', loc: '1 Phố Hỏa Lò, Hoàn Kiếm', walk: '向南步行 15 分鐘 / Grab 5 分鐘', desc: '河內最震撼歷史地標（08:00–17:00｜門票 50,000 VND ≈ HK$15，強烈建議租 50k 中文語音導覽機）！展覽涵蓋法殖監獄歷史與越戰「河內希爾頓」。\n• **2026 順路貼士**：採單向路線，出口位於 **Thợ Nhuộm 街**，一出行 2 分鐘即接 Maison Marou！', planB: '入面微涼通風好，影相請保持莊重；預留 60–75 分鐘剛剛好。', map: 'Hoa Lo Prison 1 Hoa Lo Hanoi' },
-          { id: 'it-3-3', time: '11:05 – 12:45', title: '🍫 Maison Marou → 💎 XÉO XỌ 禮服 → 【巴趙街上半段 1 ➔ 178 號】', loc: '91 Thợ Nhuộm → 6 Nam Ngư → Bà Triệu (1 ➔ 178 號)', walk: '一路向南步行直落零兜路！', desc: '1) **Maison Marou Flagship（91 Thợ Nhuộm）**：出口行 2 分鐘！嘆杯濃郁越式熱朱古力暖胃，掃得獎手工朱古力手信。\n2) **💎 XÉO XỌ（6 Phố Nam Ngư｜10:00–21:00｜4.4★）**：行 4 分鐘即到！主打 **HK$500–1,200 越式絲綢連身裙、宴會禮服＆現代奧黛**！\n3) **順路轉入巴趙街起點由北向南行**：**1 Bà Triệu UNIQLO**（印河內限定 UTme! Tee 👕 ≤HK$200）→ **81 Moji**（平價可愛文具髮夾）→ **129 Better Shoes**（5.0★ 平底鞋/Loafers HK$150–250！）→ **133 JM Dress Design**（氣質裙/輕禮服 HK$200–550）→ **156 NEM / 166 The Maven / 178 RECHIC**（顯瘦約會裙＆輕禮服 HK$250–650）！', planB: '行完 178 號 RECHIC 轉入隔籬橫街行 2 分鐘就係奧巴馬烤肉米線，一米回頭路都無！', map: 'XEO XO 6 Nam Ngu Hoan Kiem Hanoi' },
-          { id: 'it-3-4', time: '12:50 – 13:50', title: '🔥 午餐（名店 2/3）：Bún Chả Hương Liên（奧巴馬烤肉米線）', loc: '24 Phố Lê Văn Hưu（巴趙街 180 號橫街轉入 2 分鐘！）', walk: '就在巴趙街中段正隔籬！零回頭路！', desc: '🔥 美國前總統奧巴馬同 Anthony Bourdain 親臨打卡、全球討論度最高嘅河內烤肉米線店（08:00–20:00）！\n• **必點推介**：**Combo Obama 套餐（約 HK$30）**— 炭烤五花肉＋肉餅酸甜魚露米線、**海鮮炸春捲（Nem Hải Sản）**、冰鎮河內啤酒！二樓保留當年坐過嘅玻璃展櫃膠凳！', planB: 'Plan B（隔籬 5 分鐘）：Phở Thìn 13 Lò Đúc（1979 始祖蒜蓉猛火快炒牛河 Phở Tái Lăn，油脂香氣爆棚！）。', map: 'Bun Cha Huong Lien 24 Le Van Huu Hanoi' },
-          { id: 'it-3-5', time: '13:55 – 18:10', title: '👗【巴趙街下半段 188 ➔ 308 號】日常 ≤HK$200 ＋ 🛒 超市第 1 擊 ＋ 💎 禮服雙星！', loc: 'Bà Triệu (188 ➔ 308 號) → 239 Phố Huế → Mai Hắc Đế → Tô Hiến Thành', walk: '食飽行返出巴趙街 188 號繼續向南直掃！', desc: '1) **188 / 192 / 202 / 214 / 236 / 246 Bà Triệu（👕 日常 ≤HK$200 主力群！）**：**Germe (188)** → **Tiin Store (192)** → **CARA CLUB (202｜Y2K 衛衣 Jorts)** → **Daisy (214)** → **HAGOO (236｜4.9★ 棉麻簡約)** → **K CLOSET (246)**。\n2) **191 Bà Triệu｜🛒 超市第 1 擊：Vincom Center Bà Triệu 大型 WinMart 超市**：行到中途入商場歎冷氣！先買細包 G7/Archcafé 咖啡、Vinamit 果乾、帶皮腰果返酒店試味，試啱聽日去 LOTTE Mart 大手入貨！\n3) **248 / 272 / 276 Bà Triệu（💎 禮服高光雙星！Budget ~HK$1,000）**：**MAGONN Design（272 號）**復古法越絲綢派對裙＆晚裝（HK$350–1,000，年底多特價！）＋ 隔籬 **HUONG Boutique（248 & 276 號）**越南最強立體緞面／真絲建築感 Cocktail ＆ Gala 晚禮服（HK$600–1,500）！\n4) **街尾收官（同一個十字路口！）**：**308 Bà Triệu BOO** → 隔籬平行街 **239 Phố Huế Dottie**（日常甜辣衫 ≤HK$250）→ 男裝波鞋 **Routine（73A Mai Hắc Đế）**→ **Ananas（123B｜越南版 Converse HK$180–280）**→ **SSStutter（70 Tô Hiến Thành）**！', planB: '18:10 買滿大袋直接喺街尾搭 Grab 10 分鐘返酒店放低戰利品，輕裝出門食晚飯！提醒：LIBÉ 河內店已結業。', map: 'HUONG Boutique 276 Ba Trieu Hanoi' },
-          { id: 'it-3-6', time: '19:00 – 21:45', title: '🐟 晚餐（名店 3/3）：Chả Cá Thăng Long（米芝蓮薑黃煎魚鍋）＋ 週六夜市＆熱薑湯圓', loc: '6B Phố Đường Thành → 30 Phố Hàng Giầy', walk: '老城區步行 5–10 分鐘', desc: '🏅 Reddit 網民公認「嚟河內無食 Chả Cá 等於無嚟過」嘅米芝蓮國菜！\n• **必點推介**：**古法薑黃無骨煎魚鍋（Chả Cá）**— 店員即席用大量蒔蘿香草、蔥段煎香無骨魚塊，配米線、花生碎食！（⚠️ 唔食紫蝦醬記得講轉魚露：Không mắm tôm, lấy nước mắm！）\n• **飯後甜品＋夜市**：逛週六還劍湖封路夜市，去酒店行 5 分鐘嘅 **Bánh Trôi Tàu Phạm Bằng（30 Hàng Giầy）**食冬日限定**熱薑湯芝麻綠豆湯圓**！', planB: 'Chả Cá 晚市營業至 21:00，建議 19:00 前到免久等；飯後有興致可去 1 Tràng Tiền 嘅 Bình Minh Jazz Club 聽 20:30 Live Jazz！', map: 'Cha Ca Thang Long 6B Duong Thanh Hanoi' }
+          { id: 'it-3-1', lat: 21.0334, lng: 105.8466, short: 'Bát Đàn 牛河', kind: 'food', time: '08:00 – 08:55', title: '🍜 早餐（名店 1/3）：Phở Gia Truyền Bát Đàn（排隊老字號牛河）', loc: '49 Phố Bát Đàn, Hoàn Kiếm', walk: '酒店步行 10 分鐘（特種兵 08:00 開波！）', desc: '🏅 河內老城最具代表性嘅排隊傳奇牛河（06:00–11:00）！\n• **必點推介**：**生熟牛肉河粉（Phở Tái Nạm）** ＋ **即炸油條（Quẩy）**浸濃郁清甜牛骨湯！自助排隊俾錢拎碗（只收現金）。', planB: 'Plan B：嫌排隊太長可去隔籬 45 Bát Đàn 食 Phở Xào Phú Mỹ（鑊氣炒牛河）或 10 Lý Quốc Sư 食 Phở 10！', map: 'Pho Gia Truyen Bat Dan 49 Bat Dan Hanoi' },
+          { id: 'it-3-2', lat: 21.0253, lng: 105.8465, short: '⭐火爐監獄', kind: 'sight', time: '09:05 – 10:20', title: '🏛️ ⭐重點節目 1：火爐監獄博物館（Hỏa Lò Prison）', loc: '1 Phố Hỏa Lò, Hoàn Kiếm', walk: '向南 Grab 4 分鐘 / 步行 14 分鐘', desc: '河內最震撼歷史地標（08:00–17:00｜門票 50,000 VND ≈ HK$15，強烈建議租 50k 中文語音導覽機）！展覽涵蓋法殖時期監獄與越戰「河內希爾頓」。\n• **2026 順路貼士**：採單向路線，出口喺 **Thợ Nhuộm 街**，行 2 分鐘即接 Maison Marou！', planB: '入面微涼通風好，影相請保持莊重；預留 60–75 分鐘剛剛好。', map: 'Hoa Lo Prison 1 Hoa Lo Hanoi' },
+          { id: 'it-3-3', lat: 21.0251, lng: 105.8434, short: 'Marou・XÉO XỌ・婦女館', kind: 'shop', time: '10:25 – 11:55', title: '🍫 Maison Marou → 💎 XÉO XỌ 禮服 → 19/12 書街 → 👩‍🎓 越南婦女博物館', loc: '91 Thợ Nhuộm → 6 Nam Ngư → 19/12 書街 → 36 Lý Thường Kiệt', walk: '由西向東步行串連 4 站零兜路！', desc: '1) **Maison Marou Flagship（91 Thợ Nhuộm）**：出口行 2 分鐘！買得獎越南手工朱古力做手信。\n2) **💎 XÉO XỌ（6 Phố Nam Ngư｜10:00–21:00｜4.4★）**：行 3 分鐘即到！主打 **HK$500–1,200 越式真絲連身裙、宴會禮服＆現代奧黛**！\n3) **19/12 河內書街**：純白獨立書店步行街打卡 10 分鐘。\n4) **👩‍🎓 越南婦女博物館（36 Lý Thường Kiệt｜門票 40k VND）**：特種兵加碼！TripAdvisor 長期河內前三高分冷氣博物館，54 個少數民族華麗手工服飾極精彩（快逛 45 分鐘）！', planB: '如果喺 XÉO XỌ 試禮服試得耐，婦女博物館可彈性跳過，直行 4 分鐘去 1 Bà Triệu！', map: 'XEO XO 6 Nam Ngu Hoan Kiem Hanoi' },
+          { id: 'it-3-4', lat: 21.0245, lng: 105.8532, short: '大劇院＆巴趙上半段', kind: 'shop', time: '12:00 – 13:10', title: '🏛️ 河內大劇院外觀＆Tràng Tiền 聖誕宮殿 → 【巴趙街上半段 1 ➔ 178 號】', loc: '1 Tràng Tiền → 1 Bà Triệu ➔ 178 Bà Triệu', walk: '由北向南直落巴趙街頭！', desc: '1) **河內大劇院（1 Tràng Tiền）＋ Tràng Tiền Plaza 白色法式宮殿**快閃打卡 10 分鐘！\n2) **沿巴趙街由 1 號向南直行**：**1 Bà Triệu UNIQLO**（河內限定 UTme! Tee 👕 ≤HK$200）→ **81 Moji**（平價文具雜貨）→ **129 Better Shoes**（5.0★ 平底鞋/Loafers HK$150–250！）→ **133 JM Dress Design**（氣質裙/輕禮服 HK$200–550）→ **156 NEM / 166 The Maven / 178 RECHIC**（顯瘦約會裙＆輕禮服 HK$250–650）！', planB: '行完 178 號 RECHIC 轉入隔籬橫街行 2 分鐘即到奧巴馬烤肉米線，零回頭！', map: 'Better Shoes 129 Ba Trieu Hanoi' },
+          { id: 'it-3-5', lat: 21.0181, lng: 105.8541, short: '奧巴馬烤肉米線', kind: 'food', time: '13:15 – 14:15', title: '🔥 午餐（名店 2/3）：Bún Chả Hương Liên（奧巴馬烤肉米線）', loc: '24 Phố Lê Văn Hưu（巴趙街 180 號橫街轉入 2 分鐘！）', walk: '就在巴趙街中段正隔籬！', desc: '🔥 美國前總統奧巴馬同 Anthony Bourdain 親臨打卡、全球討論度最高嘅河內烤肉米線店（08:00–20:00）！\n• **必點推介**：**Combo Obama 套餐（約 HK$30）**— 炭烤五花肉＋肉餅酸甜魚露米線、**海鮮炸春捲（Nem Hải Sản）**、冰鎮河內啤酒！', planB: 'Plan B（隔籬 5 分鐘）：Phở Thìn 13 Lò Đúc（1979 始祖蒜蓉猛火快炒牛河 Phở Tái Lăn！）。', map: 'Bun Cha Huong Lien 24 Le Van Huu Hanoi' },
+          { id: 'it-3-6', lat: 21.0205, lng: 105.8485, short: '☕All Day Coffee', kind: 'cafe', time: '14:20 – 14:55', title: '☕ 順路歇腳 Cafe：All Day Coffee（4.7★ 歐式三層紅磚木系！）', loc: '37 Phố Quang Trung（或 3 Hồ Xuân Hương MONO Coffee Lab）', walk: '離巴趙街 180 號步行僅 3 分鐘！', desc: '行足半日特種兵必備充電站！\n• **首選｜All Day Coffee（37 Quang Trung｜4.7★ 3,612 評｜07:00–23:00）**：三層高歐式紅磚＋原木裝潢＋3 樓露台，座位超闊落有冷氣有插蘇！必點：**自家烘豆蛋咖啡（All Day Egg Coffee）**、冷萃咖啡配蛋糕。\n• **超近替代｜MONO Coffee Lab（3 Hồ Xuân Hương｜4.6★ 820 評）**：就喺巴趙街 180 號正對面橫街行 2 分鐘！', planB: '坐足 35 分鐘回滿血，即行返出巴趙街 188 號繼續下半場掃貨！', map: 'All Day Coffee 37 Quang Trung Hanoi' },
+          { id: 'it-3-7', lat: 21.0135, lng: 105.8498, short: '巴趙下半段＋超市1', kind: 'market', time: '15:00 – 16:35', title: '👕【巴趙街下半段 188 ➔ 246 號】日常 ≤HK$200 ＋ 🛒 超市第 1 擊（WinMart）', loc: '188–246 Bà Triệu ＋ 191 Bà Triệu Vincom Center', walk: '沿巴趙街繼續向南直掃！', desc: '1) **👕 日常 ≤HK$200 主力群**：**Germe (188)** → **Tiin Store (192)** → **CARA CLUB (202｜Y2K 衛衣 Jorts)** → **Daisy (214)** → **HAGOO (236｜4.9★ 棉麻簡約)** → **K CLOSET (246)**。\n2) **191 Bà Triệu｜🛒 超市第 1 擊：Vincom Center 大型 WinMart 超市**：先買細包 G7 / Archcafé 咖啡、Vinamit 果乾、帶皮腰果返酒店試味，試啱口味聽日去 LOTTE Mart 大手入貨！', planB: '女裝版型偏細記得試身，買完零食剛好擺入環保袋！', map: 'Vincom Center Ba Trieu Hanoi' },
+          { id: 'it-3-8', lat: 21.0110, lng: 105.8504, short: '💎禮服雙星＆男裝街', kind: 'shop', time: '16:40 – 18:30', title: '💎【巴趙街尾禮服高光雙星】MAGONN・HUONG → BOO・Dottie・男裝波鞋街', loc: '248 / 272 / 276 / 308 Bà Triệu → 239 Phố Huế → Mai Hắc Đế → Tô Hiến Thành', walk: '全喺街尾同一個十字路口！買完 Grab 返房放喼！', desc: '1) **💎 禮服高光雙星（Budget ~HK$1,000）**：**MAGONN Design（272 Bà Triệu）**復古法越絲綢派對裙＆晚裝（HK$350–1,000，年底多特價！）＋ 隔籬 **HUONG Boutique（248 & 276 Bà Triệu）**立體緞面／真絲建築感 Cocktail ＆ Gala 晚禮服（HK$600–1,500）！\n2) **街尾平價＆男裝收官**：**308 BOO** → 隔籬平行街 **239 Phố Huế Dottie**（日常甜辣裙 ≤HK$250）→ **Routine（73A Mai Hắc Đế）** → **Ananas（123B｜越南版 Converse HK$180–280）** → **SSStutter（70 Tô Hiến Thành）**！\n3) **18:35 搭 Grab 10 分鐘返酒店放低戰利品**再輕裝出門食晚飯！', planB: '提醒：LIBÉ 河內店已於 2026 年 9 月永久結業，唔好白行！', map: 'HUONG Boutique 276 Ba Trieu Hanoi' },
+          { id: 'it-3-9', lat: 21.0319, lng: 105.8467, short: '薑黃煎魚鍋', kind: 'food', time: '19:15 – 20:40', title: '🐟 晚餐（名店 3/3）：Chả Cá Thăng Long（米芝蓮薑黃無骨煎魚鍋）', loc: '6B Phố Đường Thành, Hoàn Kiếm', walk: '老城區步行 10 分鐘（營業至 21:00）', desc: '🏅 Reddit 網民公認「嚟河內無食 Chả Cá 等於無嚟過」嘅米芝蓮國菜！\n• **必點推介**：**古法薑黃無骨煎魚鍋（Chả Cá）**— 店員即席用大量蒔蘿香草、蔥段煎香無骨魚塊，配米線、花生碎食！（⚠️ 唔食紫蝦醬記得講轉魚露：Không mắm tôm, lấy nước mắm！）', planB: '晚市營業至 21:00，建議 19:15 前入座！', map: 'Cha Ca Thang Long 6B Duong Thanh Hanoi' },
+          { id: 'it-3-10', lat: 21.0365, lng: 105.8514, short: '週六夜市＆湯圓・Jazz', kind: 'sight', time: '20:45 – 23:00', title: '🌃 特種兵夜場 3 連擊：週六還劍湖夜市 → 熱薑湯圓 → Live Jazz / 啤酒街', loc: 'Hàng Đào → 30 Hàng Giầy → 1 Tràng Tiền / Tạ Hiện', walk: '老城區步行 5–10 分鐘', desc: '1) 逛熱鬧 **週六還劍湖封路步行街＆夜市**！\n2) 酒店行 5 分鐘食 **Bánh Trôi Tàu Phạm Bằng（30 Hàng Giầy）**冬日限定**熱薑湯芝麻綠豆湯圓**！\n3) **特種兵壓軸夜生活（2 選 1）**：去 **🎷 Bình Minh Jazz Club（1 Tràng Tiền｜20:30 起現場爵士樂隊，免入場費點杯飲品即可！）** OR **🍺 Tạ Hiện 啤酒街**飲 5 蚊杯越南鮮啤！', planB: '行到腳攰可直接返酒店瞓覺備戰聽朝 08:15 嘅火車街特種兵日！', map: 'Banh Troi Tau Pham Bang 30 Hang Giay Hanoi' }
         ]
       },
       {
         day: 4,
         date: '12/27 (日)',
-        badge: '火車街＋C/D區＋超市2',
-        title: '牛花腱河粉 → ⭐火車街睇火車（週日班次密！）→ 【C 區棟多潮店＆Complex 01 週日市集】→ 【D 區西湖古著＋米芝蓮河粉捲＋鎮國寺日落】→ 🛒 LOTTE Mart 超市第 2 擊 → 烤鴨晚餐',
-        alert: '🧭 順路大弧線：老城西 → 西南棟多 → 一路北上西湖＆Lotte Mall → 返老城！今日雙重點節目：① 河內火車街（週日 11 班車密好多！）② Complex 01 週日市集 ＋ 鎮國寺日落 ＋ 🛒 超市第 2 擊（LOTTE Mart 主力掃手信）！',
+        badge: '特種兵10站｜火車街＋C/D區＋超市2',
+        title: '08:15 牛花腱河粉 → 馮興壁畫街 → ⭐火車街 → C區潮店 → ⭐Complex 01週日市集 → 潘廷逢大道 → D區西湖古著＋☕湖景Cafe → 河粉捲＆鎮國寺日落 → 🛒LOTTE Mart → 烤鴨宵夜',
+        alert: '⚡ 特種兵 10 站大弧線零回頭：老城西 ➔ 西南棟多 ➔ 北上巴亭潘廷逢 ➔ 西湖古著＋☕湖景 Cafe＋鎮國寺日落 ➔ 🛒 LOTTE Mart 超市第 2 擊 ➔ 老城烤鴨＆宵夜！',
         items: [
-          { id: 'it-4-1', time: '08:45 – 09:55', title: '🍜 早餐（名店 1/3）：Phở Khôi Hói（米芝蓮牛花腱脆筋河粉）', loc: '50 Phố Hàng Vải, Hoàn Kiếm', walk: '酒店步行 9 分鐘｜向西行 5 分鐘即達火車街！', desc: '🏅 米芝蓮必比登推介、本地街坊多過遊客嘅老字號神店（06:00–21:00）！\n• **必點推介**：**牛花腱脆筋河粉（Phở Lõi Bò）**（牛肉帶爽脆彈牙牛筋，口感一絕！）＋ **半熟牛腩雙拼（Tái Gầu）**配青檸辣椒蒜醋！', planB: 'Plan B：14 Hàng Gà 嘅 Bánh Cuốn Gia Truyền（門口即拉熱辣越式鮮肉木耳蒸腸粉配炭烤肉餅，就在同一帶步行 3 分鐘！）。', map: 'Pho Khoi Hoi 50 Hang Vai Hanoi' },
-          { id: 'it-4-2', time: '10:15 – 11:45', title: '🚂 ⭐重點節目 1：河內火車街睇火車（週日 11:20–11:30 黃金班次！）', loc: '5 Trần Phú / Phùng Hưng 段 OR Lê Duẩn / Khâm Thiên 段', walk: '由 Phở Khôi Hói 向西行 5 分鐘（或 Grab 5 分鐘去 Khâm Thiên）', desc: '🔥 週六日火車班次高達 **11 班/日**（比平日多好多！）白天重點班次約 **11:20–11:30**！\n• **2026 實戰攻略**：務必 **10:30 前**到達，揀一間睇啱嘅鐵路旁 Cafe（點杯蛋咖啡／椰子咖啡約 45k–65k VND）由店員帶入場霸頭排靚位，**即刻同店員核對當日準確過車時間**！如果 Trần Phú / Phùng Hưng 段執法較嚴，即刻搭 Grab 5 分鐘轉去 **Lê Duẩn / Khâm Thiên 段**，車次多又更易入座！\n• **順路影埋**：附近 3 分鐘就係 **馮興鐵路壁畫街（Phùng Hưng Mural Street）**！', planB: '影相千祈聽店員指示收起腳同相機唔好越界！睇完約 11:45 直接向西南搭 Grab 8 分鐘殺落 C 區棟多買衫！', map: 'Hanoi Train Street Kham Thien' },
-          { id: 'it-4-3', time: '12:00 – 14:30', title: '🛍️【C 區棟多順次序買衫】日常 ≤HK$200 潮店 ＋ ⭐重點節目 2：Complex 01 週日市集', loc: '180 La Thành → 100 Đông Các → Trần Quang Diệu → 26 Đặng Văn Ngữ → 167 Tây Sơn', walk: '全區短程 Grab 5 分鐘順路串連！', desc: '順次序掃勻棟多本地潮人區（👕 日常 ≤HK$200 為主）：\n1) **THE RAW COMPOUND（180 La Thành, Ô Chợ Dừa｜09:00–22:00）**：越南暗黑高街空間（HADES STUDIO、Devotus 等，Graphic Tee 約 HK$150–250）。\n2) **Highway Menswear（100 Đông Các）**：美式復古工裝牛仔恤衫。\n3) **Letterman（2/F, 7 Ngách 19/3/2 Trần Quang Diệu｜5.0★）**：高質牛津學院恤衫（約 HK$150–220！）＋ **ClownZ Streetwear（Huỳnh Thúc Kháng）**嘻哈潮牌。\n4) **Đặng Văn Ngữ 潮流小街（26 號）**：**Lollie Studio / Chubbie Studios / Lesac 手袋**（超多 HK$80–200 日常女裝＆平價靚袋！）＋ 隔籬 **Moo:d Kafe（17 Ngõ 4C）** 買杯飲品。\n5) **⭐ Complex 01 舊印刷廠（167 Tây Sơn｜星期日最旺！）**：行紅磚工業風**週日獨立文創市集**、本地小眾潮牌同手作小物！', planB: '如果在 Complex 01 已經行到肚餓，入面有超多文青輕食店同越南咖啡店可以墊吓肚，留肚 16:30 去竹帛湖食米芝蓮河粉捲！', map: 'Complex 01 Tay Son Hanoi' },
-          { id: 'it-4-4', time: '14:45 – 17:30', title: '🧥【D 區西湖古著 4 連擊】＋ 🍲 午餐（名店 2/3）Phở Cuốn Chinh Thắng ＋ 🌅 鎮國寺日落', loc: '5 Thụy Khuê → 168 & 174 Yên Phụ → 272 Vũ Miên → 7 Mạc Đĩnh Chi → 鎮國寺', walk: '由棟多一路向北直上西湖 → 16:30 搶頭香食河粉捲 → 睇日落！', desc: '1) **西湖古著 4 連擊（👕 預算 HK$80–200 挖寶天堂！唔同老城區，空間闊落選品超正）**：**Hanoi Thrift（5 Thụy Khuê｜5.0★ 乾淨日韓/歐美古著）** → **FRESH by Mountain（168 Yên Phụ｜5.0★ 美式戶外機能）** → **Makaw Thrift（174 Yên Phụ｜正隔籬！街頭 Deadstock）** → **Super Nasty Vintage（272 Vũ Miên｜4.9★ 90s Hip-Hop Oversized）**！*(如仲想睇色彩藝術真絲禮服 ~HK$1,000，可順訪 43 Nhật Chiêu 嘅 **Chula Fashion House**，開至 18:00！)*\n2) **🍲 16:30 準時開餐（名店 2/3｜剛開市免排隊！）：Phở Cuốn Chinh Thắng（7 Mạc Đĩnh Chi｜🏅米芝蓮）**：\n• **必點推介**：**生牛肉河粉捲（Phở Cuốn）**（整張新鮮河粉包炒嫩牛香草點魚露）＋ **酥脆炸河粉枕頭配炒牛（Phở Chiên Phồng）**（脹卜卜極香脆）！\n3) **🌅 17:10 步行 5 分鐘到鎮國寺／青年路湖畔**睇金黃西湖日落！', planB: 'Phở Cuốn Chinh Thắng 午市只開到 14:30，晚市 16:30 重開，16:30 衝第一轉唔使等位兼食完即刻行去睇 17:15 日落，時間完美無縫！', map: 'Pho Cuon Chinh Thang 7 Mac Dinh Chi Hanoi' },
-          { id: 'it-4-5', time: '17:45 – 20:10', title: '🏬 Lotte Mall West Lake（2F EMIS）＋ 🛒 超市第 2 擊：B1 LOTTE Mart 終極掃手信！', loc: '272 Võ Chí Công, Tây Hồ', walk: '西湖向西北 Grab 10 分鐘，買完大袋 Grab 直返酒店！', desc: '1) **2 樓 NEXT LAB**：掃 11–12 月限定韓國潮牌 **EMIS Pop-Up**（帽、Tote Bag、韓系衛衣），順行 Zara、Massimo Dutti、Pull&Bear、MUJI、Pop Mart！\n2) **🛒 超市第 2 擊：B1 LOTTE Mart（開至 22:00）**：對照尋日喺 WinMart 試完嘅口味，一次過掃齊所有手信！必買：**帶皮鹽焗腰果（Hạt Điều Vỏ Lụa）、Cộng 椰子咖啡粉、Archcafé 鹽咖啡、G7、Vinamit 菠蘿蜜/芒果乾、西湖蓮花茶、Chinsu 辣椒醬（⚠️放寄艙！）**！\n3) 20:00 搭 Grab 載所有戰利品直返酒店放低兼上磅睇剩幾多 kg！', planB: '如果行商場已經好攰想直接喺 Mall 食飯，商場 3–4 樓有齊多間人氣越菜及韓日餐廳；否則返老城食米芝蓮烤鴨更地道！', map: 'Lotte Mall West Lake Hanoi' },
-          { id: 'it-4-6', time: '20:30 – 22:30', title: '🦆 晚餐（名店 3/3）：Don Duck Old Quarter（米芝蓮烤鴨）＋ 壓軸週日夜市', loc: '29 Phố Hàng Bồ, Hoàn Kiếm', walk: '酒店步行 7 分鐘｜開至 23:00！', desc: '🏅 Google 4.7★ 高分米芝蓮老城鴨肉專門店（開到 23:00，放完超市戰利品慢行出嚟食剛剛好避開 19:00 人潮！）\n• **必點推介**：**招牌炭火烤鴨（Vịt Quay）** ＋ **炭烤鴨肉米線（Bún Chả Vịt）** ＋ **脆炸鴨肉春捲（Nem Vịt）**，配特調酸甜沾醬極惹味！\n• **壓軸夜生活**：行埋最後一晚週日老城夜市！', planB: '宵夜 Plan B：如果仲有位或者返得太夜，5B Phủ Doãn 嘅 Phở Gà Nguyệt（🏅米芝蓮＋Reddit 神推，開至 00:00！）必點乾拌雞腿河粉（Phở Gà Trộn Đùi）！', map: 'Don Duck Old Quarter 29 Hang Bo Hanoi' }
+          { id: 'it-4-1', lat: 21.0352, lng: 105.8466, short: 'Phở Khôi Hói', kind: 'food', time: '08:15 – 09:10', title: '🍜 早餐（名店 1/3）：Phở Khôi Hói（米芝蓮牛花腱脆筋河粉）', loc: '50 Phố Hàng Vải, Hoàn Kiếm', walk: '酒店步行 9 分鐘（08:15 開波！）', desc: '🏅 米芝蓮必比登推介、本地街坊多過遊客嘅老字號神店（06:00–21:00）！\n• **必點推介**：**牛花腱脆筋河粉（Phở Lõi Bò）**（牛肉帶爽脆彈牙牛筋！）＋ **半熟牛腩雙拼（Tái Gầu）**配青檸辣椒蒜醋！', planB: 'Plan B：14 Hàng Gà 嘅 Bánh Cuốn Gia Truyền（門口即拉熱辣越式鮮肉木耳蒸腸粉，步行 3 分鐘！）。', map: 'Pho Khoi Hoi 50 Hang Vai Hanoi' },
+          { id: 'it-4-2', lat: 21.0362, lng: 105.8453, short: '馮興壁畫街', kind: 'sight', time: '09:15 – 09:45', title: '🎨 馮興鐵路壁畫街（19 個百年鐵路石拱門畫廊！）', loc: 'Phố Phùng Hưng, Hoàn Kiếm', walk: '由 Phở Khôi Hói 向西行 3 分鐘即達！', desc: '特種兵順路免費打卡點！19 個法殖百年鐵路橋拱門畫滿河內老電車、手寫春聯同懷舊街景壁畫，朝早光線柔和冇人逼，影完直行 3 分鐘就入火車街！', planB: '影相預 25–30 分鐘剛剛好接落去霸火車街靚位！', map: 'Phung Hung Mural Street Hanoi' },
+          { id: 'it-4-3', lat: 21.0302, lng: 105.8442, short: '⭐河內火車街', kind: 'sight', time: '09:50 – 11:40', title: '🚂 ⭐重點節目 1：河內火車街睇火車（週日 11:20–11:30 黃金班次！）', loc: '5 Trần Phú / Phùng Hưng 段 OR Lê Duẩn / Khâm Thiên 段', walk: '緊貼壁畫街步行 4 分鐘（或 Grab 5 分鐘去 Khâm Thiên）', desc: '🔥 週六日火車班次高達 **11 班/日**（比平日多好多！）鎖定 **11:20–11:30** 班次！\n• **2026 實戰攻略**：**10:15 前**入鐵路旁 Cafe 點杯蛋咖啡／椰子咖啡（45k–65k VND）霸頭排位，**即刻向店員確認當日準確過車時間**！如果 Trần Phú 段執法嚴，即刻 Grab 5 分鐘轉去 **Lê Duẩn / Khâm Thiên 段**，車次密又更易入座！', planB: '影相務必聽店員指示收起腳同相機！睇完 11:40 直接向西南 Grab 8 分鐘殺落 C 區棟多！', map: 'Hanoi Train Street Kham Thien' },
+          { id: 'it-4-4', lat: 21.0185, lng: 105.8266, short: 'C區棟多潮店', kind: 'shop', time: '11:50 – 13:15', title: '🛍️【C 區棟多順次序買衫】日常 ≤HK$200 潮牌一條線！', loc: '180 La Thành → 100 Đông Các → Trần Quang Diệu → 26 Đặng Văn Ngữ', walk: '全區短程 Grab 5 分鐘順路串連！', desc: '順次序掃勻棟多本地潮人區（👕 日常 ≤HK$200 為主）：\n1) **THE RAW COMPOUND（180 La Thành｜09:00–22:00）**：越南頂級暗黑高街空間（HADES STUDIO、Devotus 等）。\n2) **Highway Menswear（100 Đông Các）**：美式復古工裝牛仔恤衫。\n3) **Letterman（Trần Quang Diệu｜5.0★）**：學院牛津恤（HK$150–220！）＋ **ClownZ（Huỳnh Thúc Kháng）**嘻哈潮牌。\n4) **Đặng Văn Ngữ 潮流小街（26 號）**：**Lollie Studio / Chubbie Studios / Lesac 手袋**（超多 HK$80–200 日常女裝＆平價靚袋！）。', planB: '行到呢度有咩買滿袋可以直接放 Grab 車尾箱轉去隔籬 Complex 01！', map: 'THE RAW COMPOUND 180 La Thanh Dong Da Hanoi' },
+          { id: 'it-4-5', lat: 21.0092, lng: 105.8257, short: '⭐Complex 01市集', kind: 'sight', time: '13:20 – 14:15', title: '🎪 ⭐重點節目 2：Complex 01 舊印刷廠週日文創市集', loc: '29 Ngách 31 Ngõ 167 Tây Sơn, Đống Đa', walk: '由 Đặng Văn Ngữ 搭 Grab 5 分鐘', desc: '星期日最旺嘅紅磚工業風秘密基地！逛週末獨立手作市集、本地小眾設計服飾，順手買份輕食／飲品墊吓肚（留肚 16:30 食竹帛湖米芝蓮河粉捲！）。', planB: '14:15 搭 Grab 一路向北去西湖（順路會經過巴亭廣場＆潘廷逢大道！）。', map: 'Complex 01 Tay Son Hanoi' },
+          { id: 'it-4-6', lat: 21.0405, lng: 105.8398, short: '潘廷逢＆北門教堂', kind: 'sight', time: '14:25 – 14:50', title: '🌳 特種兵北上順路快閃：巴亭廣場外觀 ＋ 潘廷逢林蔭大道＆北門教堂', loc: 'Phố Phan Đình Phùng & 56 Cửa Bắc, Ba Đình', walk: '由棟多北上西湖必經之路（零繞路！）', desc: '由棟多直上西湖必經河內公認最浪漫嘅 **潘廷逢百年林蔭大道**！落車影 15–20 分鐘百年巨樹綠色隧道＋法越鵝黃色 **北門教堂（Cửa Bắc Church）**，再行／Grab 3 分鐘即入西湖古著區！', planB: '如果太想集中時間挖古著，可以直接飛過快閃直衝西湖 5 Thụy Khuê！', map: 'Cua Bac Church Phan Dinh Phung Hanoi' },
+          { id: 'it-4-7', lat: 21.0488, lng: 105.8342, short: '西湖古著＋☕湖景Cafe', kind: 'cafe', time: '14:55 – 16:25', title: '🧥【D 區西湖古著 4 連擊】＋ ☕ 順路湖景歇腳 Cafe（50MOOD / TWO CHAIRS）', loc: '5 Thụy Khuê → 11C Nguyễn Đình Thi / 34 Yên Hoa → 168 & 174 Yên Phụ → 272 Vũ Miên', walk: '全區沿西湖東岸順路挖寶（HK$80–200）！', desc: '1) **西湖古著 4 連擊（空間比老城大得多、選品極高分！）**：**Hanoi Thrift（5 Thụy Khuê｜5.0★ 日韓/歐美古著）** → **FRESH by Mountain（168 Yên Phụ｜5.0★ 美式戶外機能）** → **Makaw Thrift（174 Yên Phụ｜正隔籬 Deadstock）** → **Super Nasty Vintage（272 Vũ Miên｜4.9★ 90s Hip-Hop）**！*(想睇色彩真絲禮服 ~HK$1,000 可順去 43 Nhật Chiêu **Chula**)*\n2) **☕ 順路西湖景歇腳 Cafe（2 選 1，行到攰入去望湖嘆 25 分鐘！）**：\n   • **50MOOD（11C Nguyễn Đình Thi）**：極簡落地大玻璃正望西湖，就在 5 Thụy Khuê 行 4 分鐘！\n   • **TWO CHAIRS Coffee Lab（34 Yên Hoa）**：靜謐湖畔精品手沖／Cold Brew，正正喺 168 Yên Phụ 同 272 Vũ Miên 之間！', planB: '飲完湖景咖啡滿血復活，16:25 準時落去竹帛湖搶 16:30 晚市頭香！', map: 'TWO CHAIRS 34 Yen Hoa Tay Ho Hanoi' },
+          { id: 'it-4-8', lat: 21.0454, lng: 105.8390, short: '河粉捲＆鎮國寺日落', kind: 'food', time: '16:30 – 17:35', title: '🍲 午餐（名店 2/3｜免排隊！）：Phở Cuốn Chinh Thắng → 🌅 17:10 鎮國寺日落', loc: '7 Phố Mạc Đĩnh Chi → 46 Thanh Niên（鎮國寺）', walk: '食完步行 5 分鐘即達鎮國寺看日落！', desc: '1) **🏅 16:30 準時衝入（晚市剛開免排隊！）：Phở Cuốn Chinh Thắng**：\n• **必點推介**：**生牛肉河粉捲（Phở Cuốn）**（整張新鮮河粉包炒嫩牛香草點魚露）＋ **酥脆炸河粉枕頭配炒牛（Phở Chiên Phồng）**（脹卜卜極香脆）！\n2) **🌅 17:10 步行 5 分鐘到鎮國寺／青年路湖畔**睇 17:15 金黃西湖日落！', planB: '睇完日落 17:40 直接向西北搭 Grab 10 分鐘殺入 Lotte Mall West Lake！', map: 'Pho Cuon Chinh Thang 7 Mac Dinh Chi Hanoi' },
+          { id: 'it-4-9', lat: 21.0752, lng: 105.8126, short: 'Lotte Mall＋🛒超市2', kind: 'market', time: '17:45 – 20:10', title: '🏬 Lotte Mall West Lake（2F EMIS）＋ 🛒 超市第 2 擊：B1 LOTTE Mart 大掃手信！', loc: '272 Võ Chí Công, Tây Hồ', walk: '西湖西北 Grab 10 分鐘，買完大袋 Grab 直返酒店！', desc: '1) **2 樓 NEXT LAB**：掃 11–12 月限定韓國潮牌 **EMIS Pop-Up**，順行 Zara、Massimo Dutti、MUJI、Pop Mart！\n2) **🛒 超市第 2 擊：B1 LOTTE Mart（開至 22:00）**：按尋日 WinMart 試完嘅口味主力掃貨：**帶皮鹽焗腰果、Cộng 椰子咖啡粉、Archcafé 鹽咖啡、Vinamit 果乾、西湖蓮花茶、Chinsu 辣椒醬（⚠️放寄艙！）**！\n3) **20:00 Grab 載所有戰利品直返酒店放低＋上磅睇剩幾多 kg！**', planB: '商場內 3–4 樓亦有多間餐廳，但強烈建議返老城食米芝蓮烤鴨更抵更正！', map: 'Lotte Mall West Lake Hanoi' },
+          { id: 'it-4-10', lat: 21.0339, lng: 105.8482, short: 'Don Duck 烤鴨＆宵夜', kind: 'food', time: '20:30 – 23:15', title: '🦆 晚餐（名店 3/3）：Don Duck Old Quarter（4.7★ 烤鴨）＋ 壓軸週日夜市＆宵夜', loc: '29 Phố Hàng Bồ → 5B Phủ Doãn', walk: '酒店步行 7 分鐘｜開至 23:00！', desc: '🏅 Google 4.7★ 高分米芝蓮老城鴨肉專門店（開至 23:00，放完超市戰利品慢行出嚟食免等位！）\n• **必點推介**：**招牌炭火烤鴨（Vịt Quay）** ＋ **炭烤鴨肉米線（Bún Chả Vịt）** ＋ **脆炸鴨肉春捲（Nem Vịt）**！\n• **特種兵夜場加碼**：行埋最後一晚週日老城夜市！如果 22:30 仲食得落，衝 `5B Phủ Doãn` **Phở Gà Nguyệt（開至 00:00）**食碗 Reddit 神級 **乾拌雞腿河粉（Phở Gà Trộn Đùi）**！', planB: '聽朝 Day 5 係最後一日（兼已訂房至 21:30），今晚可以盡興玩！', map: 'Don Duck Old Quarter 29 Hang Bo Hanoi' }
         ]
       },
       {
         day: 5,
         date: '12/28 (一) → 29凌晨',
-        badge: '平價衫街＋木偶/鐵橋＋越式洗頭',
-        title: '脆炸黃鱔冬粉＆蛋咖啡 → 【Chùa Bộc → Phạm Ngọc Thạch 本地平價衫街＆超市3】→ 返老城雙吃午餐 → ⭐龍編橋日落 / 水上木偶戲 → 牛油鐵板燒 → 💆‍♀️⭐壓軸越式草藥洗頭 → 21:30 往機場',
-        alert: '✨ 全新重編（零重複老城古著＆貴價文創！）：朝早直攻河內大學生至愛平價街 Chùa Bộc → Phạm Ngọc Thạch（日常衫 HK$60–200＋超市第 3 擊），傍晚睇龍編橋日落／木偶戲 → 食完牛油燒烤即做 ⭐正宗越式草藥養生洗頭，洗走頭味＋按鬆肩頸＋吹好靚頭直接沖身去機場！',
+        badge: '特種兵10站｜平價街・同春・洗頭',
+        title: '08:15 玉山祠紅橋＆黃鱔冬粉 → Chùa Bộc 平價街 → Phạm Ngọc Thạch＋🛒超市3 → Hàng Điếu 雙吃 → ⭐同春市場＆小食巷 → ☕Serein 鐵橋 Cafe → ⭐龍編橋日落 → 牛油燒烤 → ⭐越式洗頭 → 機場',
+        alert: '⚡ 特種兵終極 10 站壓軸（零老城古著＆貴價文創！）：早影紅橋無人景 → 西南 Chùa Bộc 平價衫街（HK$60–200）＋超市 3 → 返老城補齊 ⭐同春市場＋小食巷 → ☕ Serein 鐵橋景觀 Cafe → 🌉 龍編橋日落 → 燒烤 → 💆‍♀️ 越式草藥洗頭爽住上夜機！',
         items: [
-          { id: 'it-5-1', time: '09:00 – 10:10', title: '🍜 早餐（名店 1/3）：Miến Lươn Đông Thịnh（米芝蓮脆黃鱔冬粉）＋ 蛋咖啡', loc: '87 Phố Hàng Điếu → Cafe Đinh (13 Đinh Tiên Hoàng)', walk: '酒店步行 8 分鐘', desc: '🏅 河內獨有米芝蓮地道早餐（06:30–22:00）！\n• **必點推介**：**乾拌脆炸黃鱔冬粉（Miến Lươn Trộn）**— 黃鱔炸到極酥脆零腥味，配青瓜香草花生碎＋清湯一碗超驚豔！\n• **飯後咖啡**：行去還劍湖旁 **Cafe Đinh（13 Đinh Tiên Hoàng 二樓老宅）** 或酒店旁 **Café Giảng（39 Nguyễn Hữu Huân）**，必點 **原味熱／凍蛋咖啡（Cà Phê Trứng）**！', planB: '唔敢試黃鱔可改食離酒店 2 分鐘嘅 Xôi Yến（35B Nguyễn Hữu Huân 綠豆蓉油蔥糯米飯配雞絲扎肉煎蛋）！', map: 'Mien Luon Dong Thinh 87 Hang Dieu Hanoi' },
-          { id: 'it-5-2', time: '10:25 – 13:00', title: '👗【本地平價買衫一條街】Chùa Bộc ➔ Phạm Ngọc Thạch（HK$60–200！）＋ 🛒 超市第 3 擊', loc: 'Phố Chùa Bộc (245 ➔ 2 號) → Phạm Ngọc Thạch (107 ➔ 2 號)', walk: '由老城西南 Grab 12 分鐘，全程一條直線由西向東行！', desc: '徹底避開貴價遊客區！呢條係河內大學生同本地女仔掃平靚衫嘅頭號平價街，由西向東順行零回頭：\n1) **245 & 101 Chùa Bộc｜May Boutique**：本地至紅平價女裝，上衣連身裙大多 **HK$60–150**！\n2) **139 Chùa Bộc｜JM Dress Design**：越南人氣氣質連身裙＆輕禮服（HK$200–550），比巴趙街更闊落好試！\n3) **Chùa Bộc 沿街｜Moji**（平價可愛文具雜貨，比老城文創平 3 倍！）＋ **2 Chùa Bộc｜SomeHow**（男女日常簡約衣著 ≤HK$200！）。\n4) **步行轉入相連 Phạm Ngọc Thạch 街**：**107C1 Daisy**（溫柔碎花女裝）→ 終點 **2 Phạm Ngọc Thạch｜Vincom Center Phạm Ngọc Thạch**（歎冷氣＋**🛒 地下大型 WinMart 超市第 3 擊最後補貨**！）。', planB: '如果行李仲有大把 quota 想衝多個 LOTTE Mart 試飲咖啡＋買平價日系手信，可喺呢度向西北搭 Grab 12 分鐘順加 Lotte Center Hanoi（54 Liễu Giai B1 LOTTE Mart ＋ 隔籬 Hanoi Shouten），再搭車返老城！', map: 'JM Dress Design 139 Chua Boc Hanoi' },
-          { id: 'it-5-3', time: '13:15 – 14:20', title: '🍲 午餐（名店 2/3）：Hàng Điếu 美食街雙吃！乾拌牛肉米線 ＋ 越式脆煎餅', loc: '67 Phố Hàng Điếu ＋ 79 Phố Hàng Điếu', walk: 'Grab 12 分鐘返老城，兩間名店相距僅 30 秒步行！', desc: '🔥 避開 12:30 午市高峰，一條街打卡兩間河內必食名店：\n1) **Bún Bò Nam Bộ Bách Phương（67 Hàng Điếu｜三冠王老店）**— **必點推介**：**招牌南部乾拌炒牛肉米線（Bún Bò Nam Bộ）**，由底撈勻酸甜魚露、嫩炒牛、炸蔥酥同花生碎！\n2) **Mr Bảy Miền Tây（79 Hàng Điếu｜Reddit 大推）**— **必點推介**：**大蝦薄脆煎餅（Bánh Xèo Tôm）** ＋ **烤豬肉捲（Nem Lụi）**，用米紙包住香草點醬超正！', planB: '兩人點一碗米線＋一份脆煎餅分食剛剛好！食完行 6 分鐘返酒店放晒朝早戰利品！', map: 'Bun Bo Nam Bo Bach Phuong 67 Hang Dieu Hanoi' },
-          { id: 'it-5-4', time: '14:30 – 16:00', title: '🍬 酒店放低戰利品 ＋ 地道平價食買補位（唔逛貴價文創！）', loc: 'Hanoi Bliss → 11 Hàng Đường → 44 Tràng Tiền / 還劍湖', walk: '老城步行 5–10 分鐘悠閒散步', desc: '放低大袋戰利品，兩手空空輕鬆漫步：\n• **Ô Mai Hồng Lam（11 Hàng Đường）**：免費任試百年河內話梅果脯（HK$20–45/盒，送禮抵食又好味！）。\n• **Kem Tràng Tiền（44 Tràng Tiền）**：1958 老字號只需 HK$6–9 嘅青米味雪條（Kem Cốm）！\n• 如揀傍晚睇木偶戲，順路行過 **57B Đinh Tiên Hoàng** 買定 16:10 場前排飛！', planB: '⚠️ 記得今日中午或早一日先用 WhatsApp / IG 預約好今晚 19:15 嘅越式草藥洗頭（Hoang\'s Spa / Nhà Spa / Orient Spa），免得旺季無位！', map: 'O Mai Hong Lam 11 Hang Duong Hanoi' },
-          { id: 'it-5-5', time: '16:10 – 17:40', title: '🌉 ⭐重點節目 1（2選1）：百年龍編橋日落 City Walk OR 🎭 昇龍水上木偶戲 → 🍸 天台乾杯', loc: '龍編橋（步行10分）OR 57B Đinh Tiên Hoàng → 94 Mã Mây', walk: '全部喺酒店步行 4–10 分鐘內！', desc: '壓軸風景／文化節目 2 選 1：\n• **選項 A｜🌉 百年龍編橋日落（免費）**：由酒店慢行 10 分鐘行上同巴黎鐵塔同時代嘅百年鐵橋人行道，17:15 睇金黃日落映照紅河同香蕉島＋火車轟隆駛過！\n• **選項 B｜🎭 昇龍水上木偶戲（100k–200k VND）**：還劍湖東北角睇 **16:10 場**（50 分鐘越南國寶木偶戲＋現場傳統樂隊）。\n• **🍸 順路乾杯**：上酒店旁 **Moonlight Sky Bar（94 Mã Mây｜17:00–20:00 買一送一！）**望住老城燈海告別河內！', planB: '唔飲酒可以直接提早 17:45 去食牛油炭火燒烤免排隊！', map: 'Long Bien Bridge Hanoi' },
-          { id: 'it-5-6', time: '17:45 – 19:00', title: '🔥 晚餐（名店 3/3）：Bò Nướng Xuân Xuân（冬季必食街頭牛油炭火燒烤）＋ King Roti', loc: '47 Phố Mã Mây → 34 Phố Hàng Gai', walk: '離酒店僅步行 4 分鐘！', desc: '🔥 河內 12 月凍天夜晚最過癮嘅告別晚餐！\n• **必點推介**：**牛油鐵板烤肉拼盤（Nầm Bò Nướng Bơ — 牛胸油＋嫩牛肉＋五花肉）**配海量牛油錫紙煎香，蘸酸甜辣醬夾**香脆牛油烤法包（Bánh Mì Nướng Bơ Mật Ong）**！\n• **最後甜品**：買粒 **King Roti（34 Hàng Gai）** 熱辣**爆漿朱古力墨西哥包**！\n• **超聰明銜接**：食完燒烤即行 5–7 分鐘去做越式洗頭，完全唔怕一頭燒烤味上飛機！', planB: 'Plan B：1 Hàng Mành 嘅 Bún Chả Đắc Kim（1965 米芝蓮烤肉米線＋炸蟹肉方春捲）或 19 Chân Cầm 嘅 Ngoặm 手工漢堡！', map: 'Bo Nuong Xuan Xuan 47 Ma May Hanoi' },
-          { id: 'it-5-7', time: '19:15 – 20:30', title: '💆‍♀️ ⭐重點節目 2（壓軸神仙體驗！）：正宗越式草藥養生洗頭（Gội Đầu Dưỡng Sinh）', loc: 'Hoang\'s Spa (3 Hàng Điếu) / Nhà Spa (75 Hàng Mã 或 19 Cửa Đông) / Orient Spa (26 Ấu Triệu)', walk: '全喺酒店＆燒烤店步行 5–8 分鐘內！', desc: '🌟 **極度值得試！** 唔係普通洗頭，係全套 60–75 分鐘 **溫熱艾草／皂角中草藥洗頭 ＋ 頭皮穴位＆肩頸手臂深度按摩 ＋ 溫和洗臉敷保濕 Mask ＋ 吹乾柔順頭髮**，香港做要 HK$450+，河內只係 **HK$120–200**！\n• **3 間高分核實推介（建議提早預約）**：\n  1) **Hoang\'s Spa（3 Hàng Điếu｜4.9★ 1,463 評｜開至 23:30）**：60 分鐘養生洗頭＋頭面肩頸按摩約 HK$135–160。\n  2) **Nhà Spa（75 Hàng Mã 4.7★ 1,607 評 或 19 Cửa Đông 4.9★｜開至 22:00）**：主打艾草中草藥養生洗頭＋護膚約 HK$120–200。\n  3) **Orient Spa（26 Ấu Triệu / 18 Bảo Khánh｜4.9★ 4,755 評｜開至 22:00）**：老牌高口碑！', planB: '做完香噴噴又頭輕身鬆，返酒店唔使自己洗頭吹頭慳足半個鐘，上 01:00 夜機保證一秒入睡！', map: 'Hoangs Spa 3 Hang Dieu Hoan Kiem Hanoi' },
-          { id: 'it-5-8', time: '20:35 – 21:30', title: '🛁 返酒店房快速沖身（免洗頭！）＋ 最後執喼上磅 → 21:30 往機場', loc: 'Hanoi Bliss Phat Loc (40 Ngõ Phất Lộc)', walk: '已訂至 29 號，爽住上夜機！', desc: '返房只需沖個身換夜機衫（頭已經喺 Spa 洗好吹靚晒！），最後分裝行李：\n• **15kg 寄艙喼**：>100ml 液體（Chinsu 辣椒醬、精油、護膚品）、較重腰果咖啡話梅。\n• **2×7kg 背囊（⚠️ 無額外個人物品額！）**：充電寶、相機、禮服、貴價朱古力——**登機時斜揹袋一定要塞得入背囊入面**！\n• **21:30–21:45** 搭 Grab 往內排 T2（45 分鐘）→ **01:00 VU650** 飛返深圳 T3（03:50 抵）！', planB: '用電子行李秤先磅實 15kg 寄艙同兩個 ≤7kg 背囊；抵深圳 T3 後可搭凌晨大巴／滴滴去皇崗 24 小時口岸返港。', map: 'Noi Bai International Airport Terminal 2' }
+          { id: 'it-5-1', lat: 21.0309, lng: 105.8524, short: '玉山祠紅橋＆黃鱔冬粉', kind: 'food', time: '08:15 – 09:55', title: '🌅 特種兵早鳥：玉山祠紅橋晨景 → 🍜 早餐（1/3）：Miến Lươn 脆黃鱔冬粉 ＋ 蛋咖啡', loc: '還劍湖玉山祠紅橋 → 87 Hàng Điếu → 13 Đinh Tiên Hoàng', walk: '酒店步行 5–8 分鐘', desc: '1) **08:15 還劍湖玉山祠紅橋（Cầu Thê Húc）**：趁朝早人少影無人大片（玉山祠門票 50k VND，可只影外圍紅橋免費）！\n2) **🏅 08:45 早餐（名店 1/3）：Miến Lươn Đông Thịnh（87 Hàng Điếu）**— **必點**：**乾拌脆炸黃鱔冬粉（Miến Lươn Trộn）**（極酥脆零腥味配清湯！）\n3) 行 5 分鐘上 **Cafe Đinh（13 Đinh Tiên Hoàng）**或 **Café Giảng（39 Nguyễn Hữu Huân）**飲 **原味熱／凍蛋咖啡（Cà Phê Trứng）**！', planB: '唔敢試黃鱔可改食離酒店 2 分鐘嘅 Xôi Yến（35B Nguyễn Hữu Huân 綠豆蓉油蔥糯米飯）！', map: 'Mien Luon Dong Thinh 87 Hang Dieu Hanoi' },
+          { id: 'it-5-2', lat: 21.0085, lng: 105.8286, short: 'Chùa Bộc 平價衫街', kind: 'shop', time: '10:05 – 11:30', title: '👗【本地學生平價買衫街】Phố Chùa Bộc（245 ➔ 2 號由西向東直線掃！）', loc: '245 → 139 → 101 → 2 Phố Chùa Bộc, Đống Đa', walk: '由老城西南 Grab 12 分鐘，完全非遊客區！', desc: '徹底避開老城貴價遊客店！呢條係河內大學生同本地女仔頭號掃平衫街（👕 **HK$60–200**）：\n1) **245 & 101 Chùa Bộc｜May Boutique**：大量日常上衣、針織、連身裙只需 **HK$60–150**！\n2) **139 Chùa Bộc｜JM Dress Design**：越南超紅修身氣質連身裙＆輕禮服（HK$200–550），空間闊落好試！\n3) **Chùa Bộc 沿街｜Moji**（平價可愛文具公仔，平過老城文創 3 倍！）＋ **2 Chùa Bộc｜SomeHow**（男女日常百搭 ≤HK$200！）。', planB: '行到 2 號街尾直接步行轉入相連嘅 Phạm Ngọc Thạch 街！', map: 'JM Dress Design 139 Chua Boc Hanoi' },
+          { id: 'it-5-3', lat: 21.0063, lng: 105.8318, short: 'Phạm Ngọc Thạch＋🛒超市3', kind: 'market', time: '11:35 – 12:45', title: '🛒 Phạm Ngọc Thạch（Daisy）＋ Vincom Center 地下大型 WinMart（超市第 3 擊！）', loc: '107C1 → 2 Phố Phạm Ngọc Thạch, Đống Đa', walk: '由 Chùa Bộc 街尾步行 3 分鐘即連！', desc: '1) 順掃 **107C1 Phạm Ngọc Thạch｜Daisy**（溫柔碎花女裝）＋ **106A2 JM Dress**。\n2) 終點 **2 Phạm Ngọc Thạch｜Vincom Center**：歎冷氣＋落 **🛒 地下大型 WinMart 超市（超市第 3 擊！）** 根據行李剩餘重量做最後手信補貨！', planB: '特種兵加碼選項：如果行李仲有大把 quota 又想睇河內高空全景，可由呢度向西北 Grab 10 分鐘衝 Lotte Center Hanoi（65F Sky Walk 透明玻璃觀景台 230k VND ＋ B1 LOTTE Mart 試飲咖啡補貨）！', map: 'Vincom Center Pham Ngoc Thach Hanoi' },
+          { id: 'it-5-4', lat: 21.0324, lng: 105.8472, short: 'Hàng Điếu 雙吃午餐', kind: 'food', time: '13:00 – 14:15', title: '🍲 午餐（名店 2/3）：Hàng Điếu 美食街雙吃！乾拌牛肉米線 ＋ 越式脆煎餅', loc: '67 Phố Hàng Điếu ＋ 79 Phố Hàng Điếu', walk: 'Grab 12 分鐘返老城，兩店相距 30 秒！', desc: '🔥 避開 12:30 人潮，一條街雙打卡河內超人氣名店：\n1) **Bún Bò Nam Bộ Bách Phương（67 Hàng Điếu）**— **必點**：**招牌南部乾拌炒牛肉米線（Bún Bò Nam Bộ）**！\n2) **Mr Bảy Miền Tây（79 Hàng Điếu）**— **必點**：**大蝦薄脆煎餅（Bánh Xèo Tôm）** ＋ **烤豬肉捲（Nem Lụi）**！\n食完行 6 分鐘返酒店放低所有朝早戰利品！', planB: '放低大袋輕裝出發去同春市場，記得帶現金小鈔方便殺價同食小食！', map: 'Bun Bo Nam Bo Bach Phuong 67 Hang Dieu Hanoi' },
+          { id: 'it-5-5', lat: 21.0381, lng: 105.8495, short: '⭐同春市場＆小食巷', kind: 'sight', time: '14:30 – 15:45', title: '🏮 ⭐重點節目 1：同春市場（Chợ Đồng Xuân）全層挖寶 ＋ 側門小食巷 ＋ 百年話梅', loc: 'Chợ Đồng Xuân → Ngõ Đồng Xuân → 11 Hàng Đường', walk: '離酒店向北步行 6 分鐘！（⚠️開至 18:00）', desc: '河內歷史最悠久、規模最大嘅百年批發市場（06:00–18:00）！\n1) **1 樓**：乾貨零食、鞋袋、眼鏡、日用品、咖啡茶葉；**2–3 樓**：大量平價布料、批發男女裝＆童裝（**記得講價，開價由 50–60% 還起！**）。\n2) **側門 Ngõ Đồng Xuân 美食小巷**：地道平價越式炸蝦餅（Bánh Tôm）、烤肉米線、越式甜湯（Chè）！\n3) **順路 11 Hàng Đường｜Ô Mai Hồng Lam**：免費任試百年河內話梅果脯（HK$20–45/盒，送禮抵買過老城文創好多！）。', planB: '人多記得斜揹袋放身前；出市場向東北行 3 分鐘即達下一站超靚鐵橋 Cafe！', map: 'Dong Xuan Market Hanoi' },
+          { id: 'it-5-6', lat: 21.0407, lng: 105.8508, short: '☕Serein 鐵橋 Cafe', kind: 'cafe', time: '15:50 – 16:40', title: '☕ 順路神級景觀歇腳 Cafe：Serein Cafe & Lounge（1920s 法宅直望龍編橋！）', loc: '16 Tập thể Ga Long Biên（Trần Nhật Duật 轉入）', walk: '出同春市場步行僅 3 分鐘！', desc: '河內最出片景觀歇腳 Cafe（08:00–23:00｜4.0★ 1,045 評）！藏喺龍編火車站旁百年法式洋房，**行上露台左手邊靚位即可近距離望住百年龍編鐵橋＋火車轟隆駛過＋紅河市場屋頂**！\n• **必點**：蛋咖啡（約 50k–80k VND）或黃昏 Mocktail，坐低歎 45 分鐘叉電影電影感大片！', planB: '飲完落樓行 1 分鐘就係龍編橋行人入口，順到極致！', map: 'Serein Cafe and Lounge 16 Tap The Ga Long Bien Hanoi' },
+          { id: 'it-5-7', lat: 21.0434, lng: 105.8565, short: '⭐龍編橋日落 / 木偶戲', kind: 'sight', time: '16:45 – 17:55', title: '🌉 ⭐重點節目 2（2選1）：百年龍編橋日落 OR 🎭 昇龍水上木偶戲 → 🍸 天台乾杯', loc: '龍編橋行人道（Serein 行 1 分鐘！）OR 57B Đinh Tiên Hoàng → 94 Mã Mây', walk: '全喺老城步行範圍內！', desc: '• **選項 A｜🌉 百年龍編橋日落（免費・最順路！）**：出 Serein Cafe 行 1 分鐘即上橋人行道，17:15 睇金黃紅河日落＋香蕉島綠洲＋感受火車擦身震動！\n• **選項 B｜🎭 昇龍水上木偶戲（100k–200k VND）**：如想睇 16:10 場（50 分鐘），同春市場提早 15:40 離開去 `57B Đinh Tiên Hoàng`！\n• **🍸 順路乾杯**：17:30 行返酒店旁 **Moonlight Sky Bar（94 Mã Mây｜17:00–20:00 買一送一！）**！', planB: '橋上請行實外側人行道，留意電單車安全！', map: 'Long Bien Bridge Hanoi' },
+          { id: 'it-5-8', lat: 21.0355, lng: 105.8531, short: '牛油鐵板燒＆King Roti', kind: 'food', time: '18:00 – 19:05', title: '🔥 晚餐（名店 3/3）：Bò Nướng Xuân Xuân（冬季必食街頭牛油炭火燒烤）＋ King Roti', loc: '47 Phố Mã Mây → 34 Phố Hàng Gai', walk: '離酒店步行 4 分鐘！', desc: '🔥 河內 12 月凍天夜晚最過癮嘅告別晚餐！\n• **必點推介**：**牛油鐵板烤肉拼盤（Nầm Bò Nướng Bơ — 牛胸油＋嫩牛肉＋五花肉）**配海量牛油錫紙煎香，蘸酸甜辣醬夾**香脆牛油烤法包**！\n• **最後甜品**：買粒 **King Roti（34 Hàng Gai）** 熱辣**爆漿朱古力墨西哥包**！\n• **完美銜接**：食完燒烤行 5 分鐘去做越式洗頭，徹底洗走燒烤頭味！', planB: 'Plan B：1 Hàng Mành 嘅 Bún Chả Đắc Kim（1965 米芝蓮烤肉米線＋炸蟹肉方春捲）！', map: 'Bo Nuong Xuan Xuan 47 Ma May Hanoi' },
+          { id: 'it-5-9', lat: 21.0336, lng: 105.8471, short: '⭐越式草藥洗頭', kind: 'spa', time: '19:15 – 20:30', title: '💆‍♀️ ⭐重點節目 3（壓軸神仙體驗！）：正宗越式草藥養生洗頭（Gội Đầu Dưỡng Sinh）', loc: 'Hoang\'s Spa (3 Hàng Điếu) / Nhà Spa (75 Hàng Mã 或 19 Cửa Đông) / Orient Spa (26 Ấu Triệu)', walk: '離燒烤店＆酒店均步行 5–7 分鐘！', desc: '🌟 **極度值得試！** 60–75 分鐘 **溫熱艾草／皂角中草藥洗頭 ＋ 頭皮穴位＆肩頸手臂深度按摩 ＋ 溫和洗臉敷保濕 Mask ＋ 吹乾柔順頭髮**（HK$120–200）！\n• **3 間高分核實店（建議提早 1 日 WhatsApp / IG 預約）**：\n  1) **Hoang\'s Spa（3 Hàng Điếu｜4.9★ 1,463 評｜開至 23:30）**\n  2) **Nhà Spa（75 Hàng Mã 4.7★ 1,607 評 或 19 Cửa Đông 4.9★｜開至 22:00）**\n  3) **Orient Spa（26 Ấu Triệu｜4.9★ 4,755 評｜開至 22:00）**', planB: '洗走全日疲勞＋燒烤頭味，返酒店唔使再洗頭吹頭慳足半個鐘！', map: 'Hoangs Spa 3 Hang Dieu Hoan Kiem Hanoi' },
+          { id: 'it-5-10', lat: 21.0355, lng: 105.8536, short: '酒店沖身➔內排T2', kind: 'hotel', time: '20:35 – 03:50', title: '🛁 返 Hanoi Bliss 快速沖身執喼 → 21:30 Grab 去內排 T2 → 01:00 VU650 飛返深圳', loc: '40 Ngõ Phất Lộc ➔ HAN T2 ➔ SZX T3', walk: '已訂至 29 號，爽住上夜機！', desc: '返房快速沖個身換鬆身夜機服（頭已經喺 Spa 洗好吹靚晒！），最後磅實行李：\n• **15kg 寄艙喼**：>100ml 液體（Chinsu 辣椒醬、精油、護膚品）、較重腰果咖啡話梅。\n• **2×7kg 背囊（⚠️ 無額外個人物品額！）**：充電寶、相機、禮服、貴價朱古力——**登機時斜揹袋一定要塞得入背囊入面**！\n• **21:30–21:45** 搭 Grab 往內排 T2（45 分鐘）→ **01:00 VU650** 飛返深圳 T3（03:50 抵）！', planB: '抵深圳 T3 後可搭凌晨大巴／滴滴去皇崗 24 小時口岸返港。', map: 'Noi Bai International Airport Terminal 2' }
         ]
       }
     ];
 
     const FOODS = [
-      // === 10 NEWLY ADDED / CONFIRMED RECOMMENDATIONS ===
-      { id: 'f-new-9', name: 'Bún Chả Hương Liên（奧巴馬烤肉米線｜Day 3 午餐）', cn: '奧巴馬親臨打卡炭烤豬肉米線', cat: 'buncha', rating: '4.1', price: 'HK$22–32', hours: '08:00–20:00', addr: '24 Phố Lê Văn Hưu, Hai Bà Trưng（近 B 區巴趙街！）', tags: ['新增推介', '行程精選', '只收現金'], order: 'Combo Obama（炭烤五花肉＋肉餅米線 ＋ 海鮮炸春捲 Nem Hải Sản ＋ 冰啤酒）', tip: '🆕 美國前總統奧巴馬與 Anthony Bourdain 曾親臨嘅全球最紅河內烤肉米線！就在 B 區巴趙街旁行 5 分鐘，Day 3 行完火爐監獄同 XÉO XỌ 食完直接殺入巴趙街買衫超順路！', map: 'Bun Cha Huong Lien 24 Le Van Huu Hanoi' },
+      // === 13 NEWLY ADDED / CONFIRMED RECOMMENDATIONS ===
+      { id: 'f-new-10', name: 'All Day Coffee（Day 3 順路歇腳 Cafe）', cn: '歐式三層紅磚木系精品咖啡館', cat: 'cafe', rating: '4.7', price: 'HK$20–45', hours: '07:00–23:00', addr: '37 Phố Quang Trung（離巴趙街 180 號行 3 分鐘！）', tags: ['新增推介', '行程精選'], order: '自家烘豆蛋咖啡 (All Day Egg Coffee)、冷萃咖啡、抹茶/玄米茶蛋糕', tip: '🆕 Day 3 行巴趙街掃衫中途最舒服歇腳位！三層高歐式紅磚木系＋3 樓露台，座位闊落冷氣足（隔籬 3 Hồ Xuân Hương 嘅 MONO Coffee Lab 4.6★ 亦超近！）。', map: 'All Day Coffee 37 Quang Trung Hanoi' },
+      { id: 'f-new-11', name: 'TWO CHAIRS / 50MOOD（Day 4 西湖湖景歇腳 Cafe）', cn: '西湖畔極簡落地窗湖景精品咖啡', cat: 'cafe', rating: '4.7', price: 'HK$18–35', hours: '08:00–22:00', addr: '34 Yên Hoa / 11C Nguyễn Đình Thi, Tây Hồ（西湖古著區正中！）', tags: ['新增推介', '行程精選'], order: '手沖單品咖啡、柑橘花香 Cold Brew、牛角包', tip: '🆕 Day 4 掃西湖 4 間古著中途最佳充電位！TWO CHAIRS 就在 168 Yên Phụ 同 272 Vũ Miên 之間；50MOOD 就在 5 Thụy Khuê 隔籬，大片落地窗直望西湖！', map: 'TWO CHAIRS 34 Yen Hoa Tay Ho Hanoi' },
+      { id: 'f-new-12', name: 'Serein Cafe & Lounge（Day 5 龍編橋景觀歇腳 Cafe）', cn: '百年法式老宅天台俯瞰龍編橋＆火車軌', cat: 'cafe', rating: '4.0', price: 'HK$25–55', hours: '08:00–23:00', addr: '16 Tập thể Ga Long Biên（出同春市場行 3 分鐘！）', tags: ['新增推介', '行程精選'], order: '蛋咖啡 (Egg Coffee)、黃昏 Mocktail', tip: '🆕 Day 5 行完同春市場步行 3 分鐘即達！坐天台左手邊望住百年龍編鐵橋＋火車駛過影大片，飲完落樓行 1 分鐘即上龍編橋睇日落！', map: 'Serein Cafe and Lounge 16 Tap The Ga Long Bien Hanoi' },
+      { id: 'f-new-9', name: 'Bún Chả Hương Liên（奧巴馬烤肉米線｜Day 3 午餐）', cn: '奧巴馬親臨打卡炭烤豬肉米線', cat: 'buncha', rating: '4.1', price: 'HK$22–32', hours: '08:00–20:00', addr: '24 Phố Lê Văn Hưu, Hai Bà Trưng（近 B 區巴趙街！）', tags: ['新增推介', '行程精選', '只收現金'], order: 'Combo Obama（炭烤五花肉＋肉餅米線 ＋ 海鮮炸春捲 Nem Hải Sản ＋ 冰啤酒）', tip: '🆕 美國前總統奧巴馬與 Anthony Bourdain 曾親臨嘅全球最紅河內烤肉米線！就在巴趙街 180 號轉彎 2 分鐘，零回頭路！', map: 'Bun Cha Huong Lien 24 Le Van Huu Hanoi' },
       { id: 'f-new-0', name: 'Phở Hà Hàng Hòm（✅ Day 1 08:00 早餐）', cn: '2026 米芝蓮必比登雞肉河粉', cat: 'pho', rating: '4.8', price: 'HK$16–24', hours: '06:00–23:30', addr: '15 Phố Hàng Hòm（行 3 分鐘到 Urban Oasis Spa！）', tags: ['新增推介', '米芝蓮', '行程精選', '只收現金'], order: '招牌嫩雞肉河粉 (Phở Gà) ＋ 油條 (Quẩy)', tip: '🆕 2026 米芝蓮必比登推介！湯頭清鮮甜美、走地雞皮爽肉嫩，位置就在 09:30 Urban Oasis Spa 行 3 分鐘處，24 號落機食早餐極順路！', map: 'Pho Ha 15 Hang Hom Hoan Kiem Hanoi' },
       { id: 'f-new-1', name: 'Bánh Trôi Tàu Phạm Bằng', cn: '范鵬老字號熱薑湯湯圓（冬天限定！）', cat: 'dessert', rating: '4.5', price: 'HK$7–10', hours: '15:30–22:00（只開秋冬！）', addr: '30 Phố Hàng Giầy（離酒店 5 分鐘！）', tags: ['新增推介', '近酒店', '只收現金'], order: '熱薑糖湯圓 (Bánh Trôi Tàu — 綠豆餡＋黑芝麻餡) 配椰絲花生', tip: '🆕 河內傳奇老藝人開嘅百年風味甜品店，一年只喺涼爽季節開半年！12 月夜晚食一碗熱辣辣薑湯湯圓暖到入心！', map: 'Banh Troi Tau Pham Bang 30 Hang Giay Hanoi' },
       { id: 'f-new-2', name: 'Bò Nướng Xuân Xuân', cn: '春春老城區街頭牛油炭火燒烤', cat: 'main', rating: '4.2', price: 'HK$37–55/份', hours: '10:30–23:30', addr: '47 Phố Mã Mây（離酒店 4 分鐘！）', tags: ['新增推介', '近酒店', '行程精選', '只收現金'], order: '招牌牛胸油＋嫩牛肉＋五花肉牛油鐵板燒 (Nầm Bò Nướng Bơ) 配烤法包', tip: '🆕 河內冬天夜晚最過癮嘅地道街頭燒烤！用錫紙盤加大量牛油即席煎肉，蘸秘製酸甜辣醬配脆法包，Day 5 告別晚餐超正！', map: 'Bo Nuong Xuan Xuan 47 Ma May Hanoi' },
@@ -422,6 +453,7 @@
     const ATTRACTIONS = [
       // === 7 ACTIVITIES & NIGHTLIFE ===
       { id: 'a-new-13', type: 'activity', isNew: true, name: '💆‍♀️ 正宗越式草藥養生洗頭（Gội Đầu Dưỡng Sinh）', en: 'Vietnamese Herbal Head Spa & Hair Wash', day: 'Day 5 (12/28 19:15 ⭐壓軸必試)', ticket: '約 HK$120–200 / 60–75 分鐘', hours: '每日 10:00–22:00 / 23:30（建議提早預約！）', highlight: '🆕 極度值得試！溫熱艾草／皂角中草藥洗頭＋頭皮肩頸按摩＋洗臉敷 Mask＋吹順頭髮，食完燒烤做完爽住上夜機！', tip: '3 間老城高分推介（全喺酒店行 5–8 分鐘內）：Hoang\'s Spa（3 Hàng Điếu 4.9★ 1463評｜開至 23:30）、Nhà Spa（75 Hàng Mã 4.7★ 或 19 Cửa Đông 4.9★｜艾草洗頭）、Orient Spa（26 Ấu Triệu 4.9★ 4755評）。', map: 'Hoangs Spa 3 Hang Dieu Hoan Kiem Hanoi' },
+      { id: 'a-new-14', type: 'sight', isNew: true, name: '🏮 同春市場（Chợ Đồng Xuân）＆ 側門小食巷', en: 'Dong Xuan Market & Food Alley', day: 'Day 5 (12/28 14:30 ⭐順路必行)', ticket: '免費入場（批發／零售記得講價）', hours: '每日 06:00–18:00（17:00 起陸續收檔）', highlight: '🆕 河內歷史最悠久最大室內批發市場！1F 雜貨手信＋2F 布料平價衫＋3F 兒童／配飾；側門 Ngõ Đồng Xuân 小食巷必試烤豬肉串 Bún Chả Que Tre 同蟹肉湯粉！', tip: '出市場行 3 分鐘就到 Serein Cafe 飲咖啡望龍編橋、再行 1 分鐘上龍編橋睇日落！買散裝手信或衫由開價 5–6 折講起，貴價腰果／咖啡建議返超市買標價貨。', map: 'Cho Dong Xuan Hanoi' },
       { id: 'a-new-1', type: 'activity', isNew: true, name: '☕ 越式手工咖啡工作坊（蛋/鹽/椰子咖啡 DIY）', en: 'Vietnamese Coffee Making Workshop', day: '選玩體驗', ticket: '約 HK$180–260 / 人（2–3 小時）', hours: '每日多個時段（08:00–20:00）', highlight: '🆕 親手學打綿密蛋奶泡＋滴漏壺沖 4–6 款越南招牌咖啡（蛋/鹽/椰子/煉奶）！', tip: '老城區高分工作室包括 Vietnamese Coffee Workshop（78a Trần Nhật Duật，5.0★ 510+ 好評，離酒店行 5 分鐘！）及 Local Beans / Su Quan Roastery。', map: 'Vietnamese Coffee Workshop 78a Tran Nhat Duat Hanoi' },
       { id: 'a-new-2', type: 'activity', isNew: true, name: '💍 手工銀飾工作坊（✅ Day 2 14:00 已訂！）', en: 'Silver Ring DIY Workshop', day: 'Day 2 (12/25 14:00)', ticket: '✅ 已確認預約', hours: '14:00 – 16:15（約 2 小時）', highlight: '🆕 情侶／兩人遊超有紀念意義！親手敲打、刻字整一對獨一無二嘅聖誕純銀戒指！', tip: '做完約 16:15–16:25 直接叫 Grab 去 175 Nguyễn Thái Học 嘅 Hanoi Centre 食 17:15 Pizza 4P\'s，時間剛剛好！', map: 'Silver Ring Workshop Hanoi Old Quarter' },
       { id: 'a-new-3', type: 'nightlife', isNew: true, name: '🎷 Bình Minh Jazz Club（河內傳奇現場爵士吧）', en: 'Binh Minh Jazz Club', day: 'Day 4 / 5 晚', ticket: '免入場費（點杯飲品約 HK$40–70）', hours: '每日 17:00–23:00（Live 約 20:30 開始）', highlight: '🆕 越南爵士教父 Quyền Văn Minh 創辦，大劇院後方每晚都有頂級現場爵士樂隊演奏！', tip: '位於 1 Tràng Tiền，晚餐後去聽 Live Jazz 浪漫到爆！建議提早少少入場搵靚位。', map: 'Binh Minh Jazz Club 1 Trang Tien Hanoi' },
@@ -650,10 +682,187 @@
       document.getElementById('category-stats').innerHTML = parts.join(' · ');
     }
 
+    // ===================== DAILY ROUTE MAP HELPERS =====================
+    const KIND_COLORS = {
+      food: '#C84B31',
+      sight: '#9C4A26',
+      shop: '#6D28D9',
+      cafe: '#B45309',
+      market: '#15803D',
+      spa: '#0F766E',
+      hotel: '#334155'
+    };
+    const CIRCLED_NUMS = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫'];
+    function stopCircle(idx) { return CIRCLED_NUMS[idx] || `#${idx + 1}`; }
+
+    function buildGoogleMapsRouteUrl(items) {
+      const pts = items.filter(i => typeof i.lat === 'number' && typeof i.lng === 'number');
+      if (pts.length < 2) return pts[0] ? mapUrl(pts[0].map) : '#';
+      const origin = `${pts[0].lat},${pts[0].lng}`;
+      const destination = `${pts[pts.length - 1].lat},${pts[pts.length - 1].lng}`;
+      const waypoints = pts.slice(1, -1).map(p => `${p.lat},${p.lng}`).join('|');
+      let url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=driving`;
+      if (waypoints) url += `&waypoints=${encodeURIComponent(waypoints)}`;
+      return url;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderSvgRouteFallback(container, pts) {
+      const w = 720, h = 320, padX = 56, padY = 44;
+      const lats = pts.map(p => p.lat), lngs = pts.map(p => p.lng);
+      const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+      const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+      const spanLat = Math.max(maxLat - minLat, 0.008);
+      const spanLng = Math.max(maxLng - minLng, 0.008);
+      const proj = p => ({
+        x: padX + ((p.lng - minLng) / spanLng) * (w - padX * 2),
+        y: h - padY - ((p.lat - minLat) / spanLat) * (h - padY * 2)
+      });
+      const coords = pts.map(proj);
+      const polyPts = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      const nodes = pts.map((p, idx) => {
+        const c = coords[idx];
+        const col = KIND_COLORS[p.kind] || '#9C4A26';
+        const labelY = idx % 2 === 0 ? c.y - 18 : c.y + 26;
+        return `
+          <g style="cursor:pointer" onclick="scrollToStop('${p.id}')">
+            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="13" fill="${col}" stroke="#ffffff" stroke-width="2.5"></circle>
+            <text x="${c.x.toFixed(1)}" y="${(c.y + 4).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="monospace">${idx + 1}</text>
+            <text x="${c.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" fill="#2B2118" font-size="11" font-weight="700">${escapeHtml(p.short || p.loc)}</text>
+          </g>`;
+      }).join('');
+      container.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full bg-[#F5ECD8]">
+          <defs>
+            <marker id="route-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="#9C4A26"></polygon>
+            </marker>
+          </defs>
+          <text x="14" y="22" fill="#665645" font-size="11">離線地理示意圖（N ↑ · 點擊圓點跳轉詳情）</text>
+          <polyline points="${polyPts}" fill="none" stroke="#9C4A26" stroke-width="3" stroke-dasharray="7 5" marker-mid="url(#route-arrow)" marker-end="url(#route-arrow)"></polyline>
+          ${nodes}
+        </svg>`;
+    }
+
+    function initDayRouteMap(dayObj) {
+      const container = document.getElementById('day-route-map');
+      if (!container) return;
+      if (window._dayLeafletMap) {
+        try { window._dayLeafletMap.remove(); } catch (_) {}
+        window._dayLeafletMap = null;
+      }
+      window._dayRouteMarkers = [];
+      const pts = dayObj.items.filter(i => typeof i.lat === 'number' && typeof i.lng === 'number');
+      if (!pts.length) return;
+
+      if (typeof L === 'undefined') {
+        renderSvgRouteFallback(container, pts);
+        return;
+      }
+
+      const map = L.map(container, { scrollWheelZoom: false, tap: true });
+      window._dayLeafletMap = map;
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap &copy; CARTO'
+      }).addTo(map);
+
+      const latlngs = pts.map(p => [p.lat, p.lng]);
+
+      // Route polyline: subtle halo + crisp dashed route line
+      L.polyline(latlngs, { color: '#ffffff', weight: 6, opacity: 0.75 }).addTo(map);
+      L.polyline(latlngs, { color: '#9C4A26', weight: 3.5, opacity: 0.9, dashArray: '8, 7' }).addTo(map);
+
+      // Directional arrows at segment midpoints
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const dist = Math.hypot(b.lat - a.lat, b.lng - a.lng);
+        if (dist < 0.0012) continue;
+        const midLat = (a.lat + b.lat) / 2;
+        const midLng = (a.lng + b.lng) / 2;
+        const angleDeg = Math.atan2(-(b.lat - a.lat), (b.lng - a.lng) * Math.cos(midLat * Math.PI / 180)) * 180 / Math.PI;
+        const arrowIcon = L.divIcon({
+          className: 'route-pin-wrap',
+          html: `<div style="transform:rotate(${angleDeg.toFixed(1)}deg);color:#9C4A26;font-size:13px;font-weight:900;line-height:14px;text-shadow:0 0 3px #fff,0 0 3px #fff;">➤</div>`,
+          iconSize: [14, 14],
+          iconAnchor: [7, 7]
+        });
+        L.marker([midLat, midLng], { icon: arrowIcon, interactive: false }).addTo(map);
+      }
+
+      // Numbered circular markers 1..N
+      pts.forEach((item, idx) => {
+        const color = KIND_COLORS[item.kind] || '#9C4A26';
+        const isStart = idx === 0;
+        const isEnd = idx === pts.length - 1;
+        const ring = isStart ? 'box-shadow:0 0 0 3px #2C6E49,0 2px 8px rgba(0,0,0,0.4);'
+          : isEnd ? 'box-shadow:0 0 0 3px #B53838,0 2px 8px rgba(0,0,0,0.4);'
+          : '';
+        const icon = L.divIcon({
+          className: 'route-pin-wrap',
+          html: `<div class="route-pin" style="background:${color};${ring}">${idx + 1}</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+          popupAnchor: [0, -14]
+        });
+        const badge = isStart ? '🟢 起點' : isEnd ? '🔴 終點' : `第 ${idx + 1} 站`;
+        const popupHtml = `
+          <div style="min-width:190px;max-width:250px;font-size:13px;line-height:1.45;">
+            <div style="font-weight:800;color:${color};margin-bottom:2px;">${stopCircle(idx)} ${badge} · ${escapeHtml(item.time)}</div>
+            <div style="font-weight:700;margin-bottom:3px;">${escapeHtml(item.title)}</div>
+            <div style="font-size:12px;color:#555;margin-bottom:6px;">📍 ${escapeHtml(item.loc)}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <a href="${mapUrl(item.map)}" target="_blank" rel="noopener" style="padding:3px 8px;border-radius:6px;background:#9C4A26;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">🗺️ Google 導航</a>
+              <button type="button" onclick="scrollToStop('${item.id}')" style="padding:3px 8px;border-radius:6px;background:#F3EAD6;color:#2B2118;border:1px solid #E5D7BC;font-size:12px;font-weight:600;cursor:pointer;">↓ 睇詳細攻略</button>
+            </div>
+          </div>`;
+        const marker = L.marker([item.lat, item.lng], { icon, zIndexOffset: isStart || isEnd ? 500 : idx * 10 }).addTo(map);
+        marker.bindPopup(popupHtml);
+        window._dayRouteMarkers.push({ marker, item });
+      });
+
+      const bounds = L.latLngBounds(latlngs);
+      map.fitBounds(bounds, { padding: [32, 32], maxZoom: 16 });
+      setTimeout(() => {
+        if (window._dayLeafletMap === map) {
+          map.invalidateSize();
+          map.fitBounds(bounds, { padding: [32, 32], maxZoom: 16 });
+        }
+      }, 80);
+    }
+
+    window.focusRouteStop = function(idx, scrollToMap) {
+      if (scrollToMap) {
+        const mapCard = document.getElementById('day-route-map-card');
+        if (mapCard) mapCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      const entry = window._dayRouteMarkers && window._dayRouteMarkers[idx];
+      if (entry && window._dayLeafletMap) {
+        window._dayLeafletMap.setView([entry.item.lat, entry.item.lng], 16, { animate: true });
+        entry.marker.openPopup();
+      }
+    };
+
+    window.scrollToStop = function(itemId) {
+      const card = document.getElementById('stop-' + itemId);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.style.outline = '2px solid var(--primary)';
+        setTimeout(() => { card.style.outline = ''; }, 1500);
+      }
+    };
+
     // ===================== RENDERERS =====================
     function renderItinerary() {
       const dayObj = ITINERARY.find(d => d.day === activeDay) || ITINERARY[0];
       const dayDone = dayObj.items.filter(i => checkedSet.has(i.id)).length;
+      const firstStop = dayObj.items[0];
+      const lastStop = dayObj.items[dayObj.items.length - 1];
+      const multiRouteUrl = buildGoogleMapsRouteUrl(dayObj.items);
 
       const dayBtns = ITINERARY.map(d => {
         const cnt = d.items.filter(i => checkedSet.has(i.id)).length;
@@ -665,21 +874,38 @@
           </button>`;
       }).join('');
 
-      const cards = dayObj.items.map(item => {
-        const done = checkedSet.has(item.id);
+      const routeStrip = dayObj.items.map((item, idx) => {
+        const col = KIND_COLORS[item.kind] || '#9C4A26';
+        const isFirst = idx === 0;
+        const isLast = idx === dayObj.items.length - 1;
+        const suffix = isFirst ? ' (起點)' : isLast ? ' (終點)' : '';
+        const arrow = idx < dayObj.items.length - 1 ? '<span class="text-[var(--muted-foreground)] opacity-60 font-bold">➔</span>' : '';
         return `
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5 transition ${done ? 'checked-card' : ''}">
+          <button type="button" onclick="focusRouteStop(${idx}, false)" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs cursor-pointer transition">
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full text-white font-mono font-bold text-[11px] shrink-0" style="background:${col}">${idx + 1}</span>
+            <span class="font-medium">${item.short || item.loc}${suffix}</span>
+          </button>${arrow}`;
+      }).join('');
+
+      const cards = dayObj.items.map((item, idx) => {
+        const done = checkedSet.has(item.id);
+        const col = KIND_COLORS[item.kind] || '#9C4A26';
+        const posLabel = idx === 0 ? `${stopCircle(idx)} 起點` : idx === dayObj.items.length - 1 ? `${stopCircle(idx)} 終點` : `${stopCircle(idx)} 第${idx + 1}站`;
+        return `
+          <div id="stop-${item.id}" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5 transition ${done ? 'checked-card' : ''}">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="space-y-1 min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                  <span class="px-2 py-0.5 rounded-full text-white font-mono font-bold" style="background:${col}">${posLabel}</span>
                   <span class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono font-semibold">${item.time}</span>
                   <span class="text-[var(--muted-foreground)]">📍 ${item.loc}</span>
                   <span class="text-[var(--muted-foreground)]">· ${item.walk}</span>
                 </div>
                 <h3 class="text-sm sm:text-base font-bold ${done ? 'line-through opacity-75' : ''}">${item.title}</h3>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <a href="${mapUrl(item.map)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">🗺️ 地圖</a>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="focusRouteStop(${idx}, true)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)] cursor-pointer">📍 睇地圖</button>
+                <a href="${mapUrl(item.map)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">🗺️ 導航</a>
                 <button type="button" onclick="toggleCheck('${item.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${done ? 'bg-[var(--success)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90'}">
                   ${done ? '✅ 已打卡' : '☐ 打卡'}
                 </button>
@@ -701,6 +927,30 @@
           </div>
           <div class="text-xs px-3 py-2 rounded-xl border border-[var(--warning)] text-[var(--foreground)] bg-[var(--background)]">${dayObj.alert}</div>
         </div>
+
+        <!-- Interactive Daily Route Map Card -->
+        <section id="day-route-map-card" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <h3 class="text-sm sm:text-base font-bold">🗺️ Day ${dayObj.day} 順序路線地圖（${stopCircle(0)} 起點 ➔ ${stopCircle(dayObj.items.length - 1)} 終點）</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">共 ${dayObj.items.length} 站順路串連：🟢 ${stopCircle(0)} ${firstStop.short || firstStop.loc} ➔ 🔴 ${stopCircle(dayObj.items.length - 1)} ${lastStop.short || lastStop.loc}（點地圖數字或下方站點即放大）</p>
+            </div>
+            <a href="${multiRouteUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 shrink-0">🧭 Google Maps 順序路線 (${stopCircle(0)}➔${stopCircle(dayObj.items.length - 1)})</a>
+          </div>
+          <div id="day-route-map" class="w-full rounded-xl overflow-hidden border border-[var(--border)]" style="height:330px;"></div>
+          <div class="flex flex-wrap items-center gap-1.5">${routeStrip}</div>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#C84B31"></span>🍜 美食</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#9C4A26"></span>⭐ 景點/市場</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#6D28D9"></span>🛍️ 買衫/禮服</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#B45309"></span>☕ 歇腳Cafe</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#15803D"></span>🛒 超市/市集</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#0F766E"></span>💆‍♀️ SPA/洗頭</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#334155"></span>🏨 酒店/機場</span>
+            <span class="inline-flex items-center gap-1 ml-auto">🟢 綠框=起點 · 🔴 紅框=終點</span>
+          </div>
+        </section>
+
         <div class="space-y-3">${cards}</div>
       `;
     }
@@ -1119,7 +1369,15 @@
 
     function renderTab() {
       const el = document.getElementById('tab-content');
-      if (activeTab === 'itinerary') el.innerHTML = renderItinerary();
+      if (window._dayLeafletMap) {
+        try { window._dayLeafletMap.remove(); } catch (_) {}
+        window._dayLeafletMap = null;
+      }
+      if (activeTab === 'itinerary') {
+        el.innerHTML = renderItinerary();
+        const dayObj = ITINERARY.find(d => d.day === activeDay) || ITINERARY[0];
+        initDayRouteMap(dayObj);
+      }
       else if (activeTab === 'food') el.innerHTML = renderFood();
       else if (activeTab === 'attractions') el.innerHTML = renderAttractions();
       else if (activeTab === 'shopping') el.innerHTML = renderShopping();
